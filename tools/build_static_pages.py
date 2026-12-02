@@ -140,7 +140,7 @@ def shell(title, desc, canonical, body, depth, jsonld=None, tagline='the atlas o
 <main class="wrap">
 {body}
   <div class="at-join"><b>HorrorMeet is the horror fans' own site, free to join.</b> A mapped atlas of {{TOTAL}} real horror places, premiere Q&amp;As from the rooms most people never get into, a free library of public domain horror, and a shelf of independent films. <a class="btn" href="{up}join.html?ref={ref}" style="margin-left:6px">Join free</a></div>
-  <footer>{room} · a HorrorMeet room · <a href="{up}atlas/index.html">the atlas</a> · <a href="{up}vault/index.html">the vault</a> · <a href="{up}seance.html">premiere Q&amp;As</a> · <a href="{up}index.html">home</a></footer>
+  <footer>{room} · a HorrorMeet room · <a href="{up}atlas/index.html">the atlas</a> · <a href="{up}vault/index.html">the vault</a> · <a href="{up}seance.html">premiere Q&amp;As</a> · <a href="{up}index.html">Horror Meet home</a></footer>
 </main>
 <script type="module" src="{up}track.js?v=1"></script>
 </body>
