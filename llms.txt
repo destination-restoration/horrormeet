@@ -1,6 +1,6 @@
 # HorrorMeet
 
-> HorrorMeet (horrormeet.com) is a free site for horror fans and filmmakers: a mapped Atlas of real horror filming locations and haunted places, The Séance (a weekly horror podcast with filmmakers), a shelf of independent horror films to watch free, and a library of public domain horror.
+> HorrorMeet (also written Horror Meet; horrormeet.com) is a free site for horror fans and filmmakers: a mapped Atlas of real horror filming locations and haunted places, The Séance (a weekly horror podcast with filmmakers), a shelf of independent horror films to watch free, and a library of public domain horror.
 
 ## The Atlas: where horror was filmed
 - [Atlas directory](https://horrormeet.com/atlas/index.html): every film and place, one page each

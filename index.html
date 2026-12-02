@@ -3,9 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>HorrorMeet: horror filming locations, haunted places and premiere Q&amp;As</title>
-<meta name="description" content="The horror fans' own site. A map of 2,300+ real horror filming locations and haunted places, premiere Q&amp;As with the casts, a free public domain horror vault, and indie horror films. Free to join.">
+<title>Horror Meet (HorrorMeet): horror filming locations, haunted places, premiere Q&amp;As</title>
+<meta name="description" content="Horror Meet (HorrorMeet.com) is the horror fans' own site. A map of 2,300+ real horror filming locations and haunted places, premiere Q&amp;As with the casts, a free public domain horror vault, and indie horror films. Free to join.">
 <meta name="google-site-verification" content="evJqSMcsEtJL2PIcl_m6gxsEU-78sps1D5QPOfNH_rk" />
+<link rel="canonical" href="https://horrormeet.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Horror Meet">
+<meta property="og:title" content="Horror Meet (HorrorMeet): horror filming locations, haunted places, premiere Q&amp;As">
+<meta property="og:description" content="Horror Meet is the horror fans' own site: a map of 2,300+ real horror filming locations and haunted places, premiere Q&amp;As with the casts, a free public domain horror vault, and indie horror films.">
+<meta property="og:url" content="https://horrormeet.com/">
+<meta property="og:image" content="https://horrormeet.com/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="application-name" content="Horror Meet">
+<meta name="apple-mobile-web-app-title" content="Horror Meet">
 <meta name="theme-color" content="#0b0b0e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -53,26 +63,47 @@
   .leaflet-popup-content .maplinks a:hover{background:#b3121b}
   .leaflet-popup-content-wrapper{min-width:230px}
   .addmode #mapEl{cursor:crosshair;outline:2px dashed #b3121b}
+  h1.brandline{font-family:'Rye',Georgia,serif;font-size:17px;font-weight:400;color:var(--white);letter-spacing:.04em;margin:14px 0 12px;line-height:1.35}
+  h1.brandline span{display:block;font-family:Georgia,serif;font-size:13.5px;color:var(--dim);letter-spacing:0;margin-top:3px}
 </style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "HorrorMeet",
-  "url": "https://horrormeet.com",
-  "description": "The horror fans' own app: sightings, community board, free indie film shelf, hourly horror news wire, and a map of real horror locations.",
-  "founder": {
-    "@type": "Person",
-    "name": "Landon Brittain",
-    "url": "https://thelandonxxl.com",
-    "jobTitle": "Actor, Producer",
-    "sameAs": [
-      "https://thelandonxxl.com",
-      "https://www.imdb.com/name/nm10850501/",
-      "https://www.instagram.com/landonxxl",
-      "https://www.wikidata.org/wiki/Q141136967"
-    ]
-  }
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://horrormeet.com/#org",
+      "name": "HorrorMeet",
+      "alternateName": ["Horror Meet", "HorrorMeet.com", "Horror Meet app"],
+      "url": "https://horrormeet.com/",
+      "logo": "https://horrormeet.com/icon-512.png",
+      "sameAs": [
+        "https://www.instagram.com/horrormeetapp",
+        "https://www.youtube.com/@HorrorMeet"
+      ],
+      "founder": {
+        "@type": "Person",
+        "name": "Landon Brittain",
+        "url": "https://thelandonxxl.com",
+        "jobTitle": "Actor, Producer",
+        "sameAs": [
+          "https://thelandonxxl.com",
+          "https://www.imdb.com/name/nm10850501/",
+          "https://www.instagram.com/landonxxl",
+          "https://www.wikidata.org/wiki/Q141136967"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://horrormeet.com/#site",
+      "name": "HorrorMeet",
+      "alternateName": ["Horror Meet", "HorrorMeet.com"],
+      "url": "https://horrormeet.com/",
+      "description": "Horror Meet (HorrorMeet) is the horror fans' own site: sightings, community board, free indie film shelf, hourly horror news wire, and a map of real horror locations.",
+      "publisher": { "@id": "https://horrormeet.com/#org" }
+    }
+  ]
 }
 </script>
 </head>
@@ -80,7 +111,7 @@
 <header class="app">
   <div class="tagline-bar"><div class="inner">beyond the limits of your group chat.</div></div>
   <div class="app-bar">
-    <a class="logo" href="index.html#home" aria-label="HorrorMeet home">HORRORMEET <span class="beta">Beta</span></a>
+    <a class="logo" href="index.html#home" aria-label="Horror Meet home">HORRORMEET <span class="beta">Beta</span></a>
     <div class="spacer"></div>
     <div class="authStack"><button id="authChip" class="chip red">Sign in</button><a id="signupChip" class="signupLink" href="join.html">New here? <b>Register</b></a></div>
   </div>
@@ -115,6 +146,7 @@
 
   <!-- HOME TAB -->
   <section id="tab-home">
+  <h1 class="brandline">Horror Meet <span>the horror fans' own site: real filming locations, haunted places, premiere Q&amp;As and free horror films.</span></h1>
   <!-- pinned bounty -->
   <section class="bounty" id="bounty">
     <div class="pin">📌 Pinned · The Bounty</div>
@@ -330,7 +362,7 @@
   </section>
 
   <footer>
-    HORRORMEET is a community for people who like being scared on purpose.<br>
+    HORRORMEET (Horror Meet) is a community for people who like being scared on purpose.<br>
     Be kind. Be skeptical. Be home before the humming starts. <span title="Three people. One night. The lid went on." style="opacity:.38;cursor:default;letter-spacing:.06em">6 · 14 · 68</span><br>
     The pinned bounty is promotional fiction from the film <i>The Other Tenant</i>: no prize is offered.<br>
     <a href="rules.html">house rules</a> · <a href="festivals.html"><span>the circuit</span></a> · <a href="vault.html"><span>the vault</span></a> · <a href="atlas/index.html">the atlas</a> · <a href="seance.html">premiere Q&amp;As</a> · <a href="press.html">press</a> · <a href="terms.html">terms of use</a><br>contact: <a href="mailto:hello@horrormeet.com">hello@horrormeet.com</a> · press: <a href="mailto:press@horrormeet.com">press@horrormeet.com</a><br>built by actor-producer <a href="https://thelandonxxl.com" rel="author">Landon Brittain</a> (<a href="https://www.imdb.com/name/nm10850501/" rel="author">IMDb</a>) &amp; Daniel Alamary · a Castle Productions thing
