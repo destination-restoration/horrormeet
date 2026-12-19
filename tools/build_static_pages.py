@@ -107,6 +107,12 @@ def shell(title, desc, canonical, body, depth, jsonld=None, tagline='the atlas o
 <meta property="og:image" content="{BASE}/icon-512.png">
 <meta name="theme-color" content="#0b0b0e">
 <link rel="icon" href="{up}icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Horror Meet">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script defer src="/pwa.js?v=1"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frijole&family=Rye&display=swap">
 <link rel="stylesheet" href="{up}styles.css?v={CSS_V}">
 <style>

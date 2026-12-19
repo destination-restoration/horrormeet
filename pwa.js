@@ -1,0 +1,107 @@
+/* Horror Meet as an app: service worker, install button, iPhone install help, back button when installed. */
+(function () {
+  var d = document, w = window, ls = w.localStorage;
+  var standalone = w.matchMedia('(display-mode: standalone)').matches || w.navigator.standalone === true;
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isMobile = isIOS || /Android/.test(ua);
+  if (standalone) d.documentElement.classList.add('hm-app');
+
+  if ('serviceWorker' in navigator) {
+    w.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+  }
+
+  var css = d.createElement('style');
+  css.textContent =
+    '.hm-install{position:fixed;left:0;right:0;bottom:0;z-index:2000;background:#120b0c;border-top:3px solid #b3121b;' +
+    'display:flex;align-items:center;gap:12px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));font:15px/1.35 Georgia,serif;color:#f3ede6;box-shadow:0 -6px 24px rgba(0,0,0,.6)}' +
+    '.hm-install img{width:42px;height:42px;flex:none}' +
+    '.hm-install .t{flex:1;min-width:0}.hm-install .t b{display:block;font-size:15.5px}.hm-install .t span{color:#b9a8a3;font-size:13px}' +
+    '.hm-install .go{background:#b3121b;color:#f3ede6;border:0;font:700 15px Georgia,serif;padding:10px 16px;cursor:pointer;flex:none}' +
+    '.hm-install .x{background:none;border:0;color:#7d6c68;font-size:24px;line-height:1;padding:4px 6px;cursor:pointer;flex:none}' +
+    '.hm-sheet{position:fixed;inset:0;z-index:2100;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center}' +
+    '.hm-sheet .card{background:#120b0c;border-top:3px solid #b3121b;width:100%;max-width:520px;padding:20px 20px calc(22px + env(safe-area-inset-bottom));color:#f3ede6;font:16px/1.5 Georgia,serif}' +
+    '.hm-sheet h3{font-family:Rye,Georgia,serif;margin:0 0 10px;font-size:20px}' +
+    '.hm-sheet ol{margin:0 0 16px;padding-left:22px;color:#b9a8a3}.hm-sheet li{margin:6px 0}.hm-sheet li b{color:#f3ede6}' +
+    '.hm-sheet .share{display:inline-block;width:18px;height:18px;vertical-align:-3px}' +
+    '.hm-sheet button{background:#b3121b;color:#f3ede6;border:0;font:700 15px Georgia,serif;padding:10px 18px;cursor:pointer}' +
+    '.hm-back{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:1900;background:rgba(18,11,12,.92);border:2px solid #33181b;' +
+    'color:#f3ede6;font:700 15px Georgia,serif;padding:8px 14px;cursor:pointer}' +
+    '.hm-getapp{color:#b3121b;font-weight:700;cursor:pointer}';
+  d.head.appendChild(css);
+
+  var deferred = null;
+  w.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; maybeShow(true); });
+  w.addEventListener('appinstalled', function () { hide(); try { ls.setItem('hmInstalled', '1'); } catch (e) {} });
+
+  var SHARE_ICON = '<svg class="share" viewBox="0 0 24 24" fill="none" stroke="#4da3ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+
+  function iosHelp() {
+    var s = d.createElement('div');
+    s.className = 'hm-sheet';
+    s.innerHTML = '<div class="card" role="dialog" aria-label="Install Horror Meet"><h3>Put Horror Meet on your home screen</h3><ol>' +
+      '<li>Tap the <b>Share</b> button ' + SHARE_ICON + ' (bottom of Safari, or the top bar in Chrome).</li>' +
+      '<li>Scroll down and tap <b>Add to Home Screen</b>.</li>' +
+      '<li>Tap <b>Add</b>. Horror Meet opens full screen, like any app.</li></ol>' +
+      '<button type="button">Got it</button></div>';
+    s.addEventListener('click', function (e) { if (e.target === s || e.target.tagName === 'BUTTON') s.remove(); });
+    d.body.appendChild(s);
+  }
+  function install() {
+    if (deferred) {
+      deferred.prompt();
+      deferred.userChoice.then(function () { deferred = null; hide(); });
+    } else if (isIOS) { iosHelp(); }
+  }
+  w.hmInstall = install;
+
+  var bar = null;
+  function hide() { if (bar) { bar.remove(); bar = null; } }
+  function snoozed() {
+    try { var t = +ls.getItem('hmInstallSnooze') || 0; return Date.now() - t < 14 * 864e5 || ls.getItem('hmInstalled') === '1'; } catch (e) { return false; }
+  }
+  function maybeShow(now) {
+    if (standalone || bar || snoozed()) return;
+    if (/\/(join|signin|admin)\.html$/.test(location.pathname)) return;
+    if (!deferred && !isIOS) return; // desktop Safari/Firefox: nothing to offer
+    if (!isMobile && !deferred) return;
+    var go = function () {
+      if (bar || d.querySelector('.hm-sheet')) return;
+      if (d.getElementById('hmNudge') || d.getElementById('hmGate')) { setTimeout(go, 4000); return; } // the join nudge goes first
+      bar = d.createElement('div');
+      bar.className = 'hm-install';
+      bar.innerHTML = '<img src="/icon-192.png" alt=""><div class="t"><b>Get the Horror Meet app</b><span>Free. Full screen, on your home screen.</span></div>' +
+        '<button type="button" class="go">' + (deferred ? 'Install' : 'How') + '</button><button type="button" class="x" aria-label="Not now">&times;</button>';
+      bar.querySelector('.go').onclick = install;
+      bar.querySelector('.x').onclick = function () { try { ls.setItem('hmInstallSnooze', String(Date.now())); } catch (e) {} hide(); };
+      d.body.appendChild(bar);
+    };
+    setTimeout(go, now ? 1500 : 6000);
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { maybeShow(false); addFooterLink(); backButton(); });
+  else { maybeShow(false); addFooterLink(); backButton(); }
+
+  function addFooterLink() {
+    if (standalone) return;
+    var f = d.querySelector('footer');
+    if (!f || f.querySelector('.hm-getapp')) return;
+    var p = d.createElement('div');
+    p.style.margin = '8px 0';
+    p.innerHTML = '<a class="hm-getapp" role="button" tabindex="0">Get the Horror Meet app</a>';
+    p.firstChild.onclick = function () {
+      if (deferred || isIOS) install();
+      else alert('Open horrormeet.com on your phone: in Safari tap Share, then Add to Home Screen. On Android, Chrome offers Install app in its menu.');
+    };
+    f.appendChild(p);
+  }
+  /* an installed app on iPhone has no browser back button, so give it one */
+  function backButton() {
+    if (!standalone || !isIOS) return;
+    var home = /\/(index\.html)?$/.test(location.pathname) && (!location.hash || location.hash === '#home');
+    if (home || history.length < 2) return;
+    var b = d.createElement('button');
+    b.className = 'hm-back'; b.type = 'button'; b.textContent = '\u2039 Back';
+    b.onclick = function () { history.back(); };
+    d.body.appendChild(b);
+  }
+})();

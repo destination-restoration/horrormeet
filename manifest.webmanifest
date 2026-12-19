@@ -1,14 +1,28 @@
 {
-  "name": "HorrorMeet",
+  "id": "/index.html",
+  "name": "Horror Meet",
   "short_name": "HorrorMeet",
-  "description": "The horror fans' own app. Sightings, meetups, and the bounty.",
-  "start_url": "./index.html",
-  "scope": "./",
+  "description": "The horror fans' own app: real filming locations and haunted places, sightings, The Séance, free horror films and indie horror on the Shelf.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/index.html?source=app",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#0b0b0e",
-  "theme_color": "#0b0b0e",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0a0607",
+  "theme_color": "#0a0607",
+  "categories": ["entertainment", "social", "movies"],
   "icons": [
-    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Sightings", "url": "/index.html#feed", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "The Atlas", "short_name": "Atlas", "url": "/index.html#map", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "The Séance", "short_name": "Séance", "url": "/seance.html", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "The Vault", "short_name": "Vault", "url": "/vault.html", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }
