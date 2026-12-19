@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.horrormeet.app",
+    "sha256_cert_fingerprints": [
+      "BB:16:B5:AE:1C:E6:EA:12:21:3C:09:9D:E4:7A:65:BA:A8:B5:77:40:DF:00:C2:E5:8A:54:14:72:E0:23:2E:B9"
+    ]
+  }
+}]
