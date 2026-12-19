@@ -957,10 +957,52 @@ $('saveProfileBtn')?.addEventListener('click', async () => {
   $('saveProfileBtn').disabled = false;
 });
 
+/* ---------- delete my account (App Store / Google Play requirement) ---------- */
+function closeDeleteBox() {
+  $('delAcctBox')?.classList.add('hidden');
+  if ($('delAcctConfirm')) $('delAcctConfirm').value = '';
+  if ($('delAcctGo')) $('delAcctGo').disabled = true;
+}
+$('delAcctOpen')?.addEventListener('click', () => {
+  $('delAcctBox')?.classList.remove('hidden');
+  $('delAcctConfirm')?.focus();
+});
+$('delAcctCancel')?.addEventListener('click', closeDeleteBox);
+$('delAcctConfirm')?.addEventListener('input', () => {
+  $('delAcctGo').disabled = $('delAcctConfirm').value.trim() !== 'DELETE';
+});
+$('delAcctGo')?.addEventListener('click', async () => {
+  if (!session) return joinPrompt('profile');
+  if ($('delAcctConfirm').value.trim() !== 'DELETE') return toast('Type DELETE to confirm.');
+  $('delAcctGo').disabled = true;
+  $('delAcctGo').textContent = 'Deleting...';
+  try {
+    const { data, error } = await sb.functions.invoke('delete-account', { body: { confirm: 'DELETE' } });
+    if (error || !data?.deleted) {
+      let msg = data?.error || '';
+      try { if (!msg && error?.context) msg = (await error.context.json())?.error || ''; } catch (_) {}
+      throw new Error(msg || 'Your account was not deleted. Try again, or email hello@horrormeet.com.');
+    }
+    // the account no longer exists on the server, so only clear this device
+    try { await sb.auth.signOut({ scope: 'local' }); } catch (_) {}
+    try { ['hm_join', 'hm_ref', 'hm_gate'].forEach((k) => localStorage.removeItem(k)); } catch (_) {}
+    await refreshSession();
+    closeDeleteBox();
+    $('meProfile').innerHTML = `<h3 style="margin:0 0 6px">Your account has been deleted.</h3><span class="hint">Your profile, posts, photos and letters are gone, and you have been signed out. Thanks for haunting the place with us.</span>`;
+    ['meEditorWrap', 'meDeleteWrap'].forEach((id) => $(id)?.classList.add('hidden'));
+    ['mySaved', 'mySightings', 'myFilms', 'myThreads'].forEach((id) => { if ($(id)) $(id).innerHTML = ''; });
+    toast('Account deleted. The lights are off behind you.', 4000);
+  } catch (e) {
+    toast(e.message || 'Your account was not deleted. Try again.', 4000);
+  }
+  $('delAcctGo').textContent = 'Delete my account forever';
+  $('delAcctGo').disabled = !session || $('delAcctConfirm').value.trim() !== 'DELETE';
+});
+
 /* ---------- me / history ---------- */
 async function loadMe() {
   const prof = $('meProfile');
-  if (!session) { prof.innerHTML = `<span class="hint">Your profile, your saved places and your history live here.</span> <a class="btn" href="join.html?ref=gate-profile" style="margin-left:6px">Join free</a> <a class="btn ghost" href="signin.html">Sign in</a>`; $('mySaved') && ($('mySaved').innerHTML = '<div class="empty">Join to save places from the Atlas.</div>'); $('meEditorWrap')?.classList.add('hidden'); return; }
+  if (!session) { prof.innerHTML = `<span class="hint">Your profile, your saved places and your history live here.</span> <a class="btn" href="join.html?ref=gate-profile" style="margin-left:6px">Join free</a> <a class="btn ghost" href="signin.html">Sign in</a>`; $('mySaved') && ($('mySaved').innerHTML = '<div class="empty">Join to save places from the Atlas.</div>'); $('meEditorWrap')?.classList.add('hidden'); $('meDeleteWrap')?.classList.add('hidden'); return; }
   const d = myProfile?.details || {};
   const badges = (myProfile?.badges || []).map((b) => `<span class="badge">${esc(b)}</span>`).join(' ');
   const identity = [
@@ -994,6 +1036,7 @@ async function loadMe() {
     document.querySelector('.tab[data-tab="feed"]')?.click();
   };
   $('meEditorWrap')?.classList.remove('hidden');
+  $('meDeleteWrap')?.classList.remove('hidden');
   fillEditor();
 
   await loadSavedIds();
