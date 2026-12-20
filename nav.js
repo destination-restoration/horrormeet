@@ -3,7 +3,8 @@
   var CATS = [
     { key: 'community', label: 'Community', home: 'index.html#feed', rooms: [
       ['Sightings', 'index.html#feed'], ['The Board', 'index.html#board'],
-      ['The Basement', 'basement.html'], ['The Séance', 'seance.html']] },
+      ['The Basement', 'basement.html']] },
+    { key: 'seance', label: 'The Séance', href: 'seance.html' },
     { key: 'films', label: 'Films', home: 'index.html#films', rooms: [
       ['The Shelf', 'index.html#films'], ['The Vault', 'vault.html'], ['The Circuit', 'festivals.html'],
       ['The Awards', 'awards.html'], ['The Crew', 'crew.html']] },
@@ -19,6 +20,7 @@
   }
   function catOfCurrent() {
     if (PAGE === 'market.html') return 'market';
+    if (PAGE === 'seance.html' || /\/seance\//.test(location.pathname)) return 'seance';
     for (var i = 0; i < CATS.length; i++) {
       var c = CATS[i];
       if (!c.rooms) continue;
@@ -40,7 +42,7 @@
   }
   function renderDoors() {
     tabsEl.innerHTML = CATS.map(function (c) {
-      var cls = 'tab' + (locked && c.key === locked ? ' active' : '');
+      var cls = 'tab' + (c.key === 'seance' ? ' seance-door' : '') + (locked && c.key === locked ? ' active' : '');
       var href = c.href || '#';
       return '<a class="' + cls + '" href="' + href + '" data-cat="' + c.key + '"><span>' + c.label + '</span></a>';
     }).join('');
@@ -56,6 +58,28 @@
       guidesEl.innerHTML = '';
       guidesEl.style.display = 'none';
     }
+  }
+
+  /* The Séance door: its own button, lit by candles (12/19/26) */
+  if (!document.getElementById('seanceDoorCss')) {
+    var st = document.createElement('style');
+    st.id = 'seanceDoorCss';
+    st.textContent =
+      '.tabs .tab.seance-door{border-color:#c8a2ff !important;background:' +
+        'radial-gradient(ellipse at 50% 30%, rgba(255,170,60,.35) 0, rgba(120,40,160,.35) 38%, transparent 70%),' +
+        'repeating-linear-gradient(90deg,#1a0a22 0 10px,#22102c 10px 11px,#1b0b24 11px 20px,#12061a 20px 21px) !important;' +
+        'box-shadow:0 0 14px rgba(170,90,255,.55), inset 0 0 18px rgba(255,150,40,.25) !important;animation:hmSeanceGlow 3.2s ease-in-out infinite}' +
+      '.tabs .tab.seance-door span{border-color:#c8a2ff !important;color:#fff}' +
+      '.tabs .tab.seance-door::before{content:"\\1F56F";border:0 !important;box-shadow:none !important;background:none !important;' +
+        'font-size:22px;line-height:1;text-align:center;top:12% !important;height:auto !important;filter:drop-shadow(0 0 6px rgba(255,170,60,.9));animation:hmFlicker 1.7s steps(2,end) infinite}' +
+      '.tabs .tab.seance-door::after{background:#ffb347 !important;box-shadow:0 0 8px rgba(255,179,71,.95) !important}' +
+      '.tabs .tab.seance-door.active{background:' +
+        'radial-gradient(ellipse at 50% 30%, rgba(255,190,80,.55) 0, rgba(150,60,200,.55) 40%, transparent 72%),' +
+        'repeating-linear-gradient(90deg,#4a1466 0 10px,#561a75 10px 11px,#4b1568 11px 20px,#3a0f52 20px 21px) !important}' +
+      '@keyframes hmSeanceGlow{0%,100%{box-shadow:0 0 10px rgba(170,90,255,.45), inset 0 0 14px rgba(255,150,40,.2)}50%{box-shadow:0 0 20px rgba(190,110,255,.8), inset 0 0 22px rgba(255,160,50,.35)}}' +
+      '@keyframes hmFlicker{0%{opacity:1}50%{opacity:.82}100%{opacity:1}}' +
+      '@media (prefers-reduced-motion: reduce){.tabs .tab.seance-door,.tabs .tab.seance-door::before{animation:none}}';
+    document.head.appendChild(st);
   }
   renderDoors();
   renderChips(locked);
@@ -111,7 +135,7 @@
   }
 
   document.addEventListener('click', function (e) {
-    var d = e.target.closest('.guides a, a.tab[data-cat="market"], .app-bar .logo');
+    var d = e.target.closest('.guides a, a.tab[data-cat="market"], a.tab[data-cat="seance"], .app-bar .logo');
     if (!d) return;
     var href = d.getAttribute('href');
     if (!href || href === '#' || d.classList.contains('on')) return;
