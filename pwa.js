@@ -110,4 +110,7 @@
     b.onclick = function () { history.back(); };
     d.body.appendChild(b);
   }
+  /* alerts: push.js (12/20/26) */
+  w.HMPushLoaded = true;
+  (function () { var sc = d.createElement('script'); sc.src = '/push.js?v=1'; sc.defer = true; (d.head || d.documentElement).appendChild(sc); })();
 })();
