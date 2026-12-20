@@ -1,7 +1,12 @@
 /* Horror Meet as an app: service worker, install button, iPhone install help, back button when installed. */
 (function () {
   var d = document, w = window, ls = w.localStorage;
-  var standalone = w.matchMedia('(display-mode: standalone)').matches || w.navigator.standalone === true;
+  /* the store apps (iPhone shell, Android TWA) open the site with ?source=ios / ?source=twa;
+     remember it for the session so every page knows it is inside the app */
+  var ss = null; try { ss = w.sessionStorage; } catch (e) {}
+  var native = !!w.Capacitor || /[?&]source=(ios|twa)\b/.test(location.search) || (ss && ss.getItem('hm_native') === '1');
+  if (native && ss) { try { ss.setItem('hm_native', '1'); } catch (e) {} }
+  var standalone = native || w.matchMedia('(display-mode: standalone)').matches || w.navigator.standalone === true;
   var ua = navigator.userAgent;
   var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isMobile = isIOS || /Android/.test(ua);
@@ -13,6 +18,7 @@
 
   var css = d.createElement('style');
   css.textContent =
+    'html.hm-app header.app{padding-top:env(safe-area-inset-top)}html.hm-app body:not(:has(header.app)){padding-top:env(safe-area-inset-top)}' +
     '.hm-install{position:fixed;left:0;right:0;bottom:0;z-index:2000;background:#120b0c;border-top:3px solid #b3121b;' +
     'display:flex;align-items:center;gap:12px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));font:15px/1.35 Georgia,serif;color:#f3ede6;box-shadow:0 -6px 24px rgba(0,0,0,.6)}' +
     '.hm-install img{width:42px;height:42px;flex:none}' +
