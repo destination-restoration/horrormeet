@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Concept 02: Night Feed | Horror Meet redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#050505}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.cbar{position:sticky;top:0;z-index:99;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#e9e9e9;color:#111;font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:9px 12px}
+.cbar a{color:#111;opacity:.7}.cbar b{letter-spacing:.04em}
+.phone{max-width:430px;margin:0 auto;min-height:100vh;position:relative;overflow-x:clip}
+.hs{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.hs::-webkit-scrollbar{display:none}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,430px);z-index:50}
+
+html{background:#000}
+
+body{background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
+.feed{height:100vh;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}.feed::-webkit-scrollbar{display:none}
+.card{position:relative;height:100vh;scroll-snap-align:start;background:#111 center/cover;overflow:hidden}
+.card:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 52%,rgba(0,0,0,.9) 100%)}
+.c1{background-image:url(https://i.ytimg.com/vi/qhO3fIhNxzY/maxresdefault.jpg);background-position:84% center}
+.c2{background-image:url(../media/posters/killer-revenge.jpg);background-position:center top}
+.c3{background:radial-gradient(circle at 30% 35%,#3a0b10 0,transparent 40%),radial-gradient(circle at 70% 60%,#141d2b 0,transparent 45%),#07080b}
+.tabs{position:fixed;top:36px;left:50%;transform:translateX(-50%);width:min(100%,430px);z-index:20;display:flex;justify-content:center;gap:20px;padding:16px 0;font-size:15.5px;font-weight:600;color:rgba(255,255,255,.6);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.tabs b{color:#fff;position:relative}.tabs b:after{content:"";position:absolute;left:25%;right:25%;bottom:-8px;height:3px;border-radius:3px;background:#ff2a3c}
+.rail{position:absolute;right:10px;bottom:170px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:20px;font-size:11.5px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.rail div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.rail .who{width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:#1a0a22;display:grid;place-items:center;font-size:20px;margin-bottom:6px}
+.rail .lit{color:#ffb347}
+.meta{position:absolute;left:16px;right:78px;bottom:108px;z-index:5;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.meta .h{font-weight:700;font-size:16px;margin-bottom:6px}.meta .h span{font-weight:500;opacity:.75}
+.meta p{font-size:15px;line-height:1.38;margin-bottom:12px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px 14px;font-size:13.5px;font-weight:700;text-shadow:none}
+.pill.r{background:#ff2a3c;border-color:#ff2a3c}
+.prog{position:absolute;left:0;right:0;bottom:84px;height:2px;background:rgba(255,255,255,.25);z-index:5}.prog i{display:block;width:34%;height:100%;background:#fff}
+.big{position:absolute;left:16px;right:16px;top:150px;z-index:5;font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.big small{display:block;font-size:13px;font-weight:700;letter-spacing:.2em;color:#ff5a68;margin-bottom:12px}
+.dot{position:absolute;width:12px;height:12px;border-radius:50%;background:#ff2a3c;box-shadow:0 0 0 6px rgba(255,42,60,.2),0 0 22px #ff2a3c;z-index:4}
+.tabbar{background:#000;display:flex;align-items:center;padding:10px 4px calc(16px + env(safe-area-inset-bottom));border-top:1px solid #151515}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:#8a8a8a}.tabbar a.on{color:#fff}
+.tabbar .add{flex:none;width:52px;height:36px;border-radius:11px;background:#fff;color:#000;display:grid;place-items:center;box-shadow:-4px 0 0 #ff2a3c,4px 0 0 #7b5cff}
+
+</style></head><body>
+<div class="cbar"><a href="index.html">&lsaquo; All ten</a><b>CONCEPT 02 &middot; NIGHT FEED</b><a href="03-midnight-channel.html">Next &rsaquo;</a></div>
+<div class="phone">
+
+<div class="tabs"><span>Sightings</span><b>For You</b><span>The S&eacute;ance</span><span>Films</span></div>
+<div class="feed">
+ <section class="card c1">
+  <div class="rail"><div class="who">&#128367;</div><div class="lit"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg><span>Light a candle</span></div><div><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg><span>Reply</span></div><div><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Save</span></div><div><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v13M7 8l5-5 5 5"/></svg><span>Send</span></div></div>
+  <div class="meta"><div class="h">The S&eacute;ance <span>&middot; Sitting 11</span></div>
+   <p>Brent Bailey went far underground at a steam plant in Seattle. He calls it the scariest place he has ever been.</p>
+   <a class="pill"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg> Watch the full sitting</a></div>
+  <div class="prog"><i></i></div>
+ </section>
+ <section class="card c2">
+  <div class="rail"><div class="who">&#127916;</div><div><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg><span>Candle</span></div><div><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg><span>Reply</span></div><div><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Save</span></div><div><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v13M7 8l5-5 5 5"/></svg><span>Send</span></div></div>
+  <div class="meta"><div class="h">On the Shelf <span>&middot; free indie horror</span></div>
+   <p>Killer Revenge (2026). A slasher, free to watch, listed by the people who made it.</p>
+   <a class="pill r"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg> Watch free</a></div>
+ </section>
+ <section class="card c3">
+  <i class="dot" style="left:28%;top:38%"></i><i class="dot" style="left:63%;top:55%"></i><i class="dot" style="left:46%;top:68%;background:#e8d9a0;box-shadow:0 0 0 6px rgba(232,217,160,.18),0 0 22px #e8d9a0"></i>
+  <div class="big"><small>THE ATLAS</small>2,396 real horror places. Some are closer than you think.</div>
+  <div class="meta"><div class="h">The Amityville Horror House <span>&middot; Amityville, NY</span></div>
+   <p>Swipe up for the next place, or open the whole map.</p>
+   <a class="pill"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg> Open the map</a></div>
+ </section>
+</div>
+<nav class="tabbar"><a class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg> Home</a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg> Films</a><a class="add" title="Tell your story"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg> Atlas</a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg> You</a></nav>
+
+</div>
+<script>if(/shot=1/.test(location.search)){var c=document.querySelector('.cbar');if(c)c.remove();}</script>
+</body></html>

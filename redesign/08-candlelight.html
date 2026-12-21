@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Concept 08: Candlelight | Horror Meet redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#050505}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.cbar{position:sticky;top:0;z-index:99;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#e9e9e9;color:#111;font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:9px 12px}
+.cbar a{color:#111;opacity:.7}.cbar b{letter-spacing:.04em}
+.phone{max-width:430px;margin:0 auto;min-height:100vh;position:relative;overflow-x:clip}
+.hs{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.hs::-webkit-scrollbar{display:none}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,430px);z-index:50}
+
+html{background:#0c0612}
+
+body{background:#0c0612;color:#f6eee6;font-family:'Manrope',sans-serif}
+.phone{background:#0c0612}
+.amb{position:absolute;inset:0 0 auto 0;height:560px;background:url(../media/seance/loops/ep9-jacob-sam-harding.jpg) 50% 100%/auto 134% no-repeat;opacity:.5;filter:blur(1px) saturate(1.1);-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent);mask-image:linear-gradient(180deg,#000 30%,transparent)}
+.glow{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;animation:fl 5s ease-in-out infinite}
+@keyframes fl{0%,100%{opacity:.85}45%{opacity:.6}60%{opacity:.95}}
+.z{position:relative;z-index:2}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 22px 0;font-size:11.5px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:#f0d9b8}
+.hello{padding:190px 22px 20px;text-align:center}
+.hello .c{font-size:34px;filter:drop-shadow(0 0 18px #ffb86b)}
+.hello h1{font:italic 600 52px/1 'Cormorant Garamond';margin:6px 0 8px;letter-spacing:-.01em}
+.hello p{font-size:14.5px;color:#d8c7dc}
+.gl{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border-radius:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 20px 50px rgba(0,0,0,.45)}
+.hero{margin:0 18px;padding:10px 10px 18px}
+.hero .im{height:200px;border-radius:20px;background:#111 url(https://i.ytimg.com/vi/qhO3fIhNxzY/maxresdefault.jpg) center/cover;position:relative}
+.hero .im span{position:absolute;right:12px;bottom:12px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(255,184,107,.92);color:#1a0d06;box-shadow:0 0 30px #ffb86b}
+.hero .k{font-size:11px;font-weight:700;letter-spacing:.24em;color:#ffb86b;padding:16px 10px 0}
+.hero h2{font:600 31px/1.05 'Cormorant Garamond';padding:6px 10px 6px}
+.hero p{font-size:14px;color:#d8c7dc;padding:0 10px;line-height:1.5}
+.cap{font:italic 600 24px 'Cormorant Garamond';padding:30px 22px 14px;display:flex;justify-content:space-between;align-items:baseline}.cap small{font:700 11px 'Manrope';letter-spacing:.2em;color:#ffb86b;font-style:normal}
+.circle{gap:16px;padding:0 22px}
+.g{flex:none;width:76px;text-align:center;font-size:11.5px;color:#d8c7dc;line-height:1.25}
+.g div{width:76px;height:76px;border-radius:50%;margin-bottom:8px;background:#222 center/cover;border:2px solid rgba(255,184,107,.9);box-shadow:0 0 0 4px rgba(255,184,107,.14),0 0 22px rgba(255,184,107,.4)}
+.leave{margin:28px 18px 0;padding:22px}
+.leave h3{font:italic 600 30px/1.05 'Cormorant Garamond'}.leave p{font-size:14px;color:#d8c7dc;line-height:1.5;margin:8px 0 16px}
+.field{border-radius:18px;background:rgba(12,6,18,.5);border:1px solid rgba(255,255,255,.16);padding:15px 16px;font-size:14.5px;color:#a996ad;display:flex;justify-content:space-between;align-items:center}
+.field b{color:#1a0d06;background:#ffb86b;border-radius:999px;padding:8px 14px;font-size:13px}
+.films{gap:12px;padding:0 22px}.films img{flex:none;width:116px;height:172px;object-fit:cover;border-radius:18px;border:1px solid rgba(255,255,255,.18)}
+.atl{margin:28px 18px 0;padding:22px;display:flex;gap:16px;align-items:center}
+.atl .n{font:600 46px/1 'Cormorant Garamond';color:#ffb86b}.atl b{display:block;font-size:15.5px;margin-bottom:4px}.atl span{font-size:13px;color:#d8c7dc}
+.sp{height:140px}
+.tabbar{bottom:16px;width:min(calc(100% - 36px),394px);border-radius:999px;display:flex;padding:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 18px 44px rgba(0,0,0,.55)}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;color:#cdbbd2;padding:7px 0;border-radius:999px}
+.tabbar a.on{background:rgba(255,184,107,.22);color:#ffd9a8}
+
+</style></head><body>
+<div class="cbar"><a href="index.html">&lsaquo; All ten</a><b>CONCEPT 08 &middot; CANDLELIGHT</b><a href="09-the-deck.html">Next &rsaquo;</a></div>
+<div class="phone">
+
+<div class="amb"></div>
+<i class="glow" style="left:-60px;top:60px;width:260px;height:260px;background:rgba(255,160,60,.42)"></i>
+<i class="glow" style="right:-80px;top:300px;width:300px;height:300px;background:rgba(150,80,255,.4);animation-delay:1.4s"></i>
+<i class="glow" style="left:10%;top:900px;width:280px;height:280px;background:rgba(255,120,60,.22);animation-delay:.7s"></i>
+<div class="z">
+<div class="top"><span>Horror Meet</span><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span></div>
+<div class="hello"><h1>Pull up a chair.</h1><p>The circle sits every Tuesday. Sitting eleven is on the table.</p></div>
+<div class="gl hero"><div class="im"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></span></div>
+ <div class="k">THE S&Eacute;ANCE &middot; SITTING XI</div><h2>Brent Bailey and the place under Seattle</h2>
+ <p>Twenty years of sets, and one steam plant he calls the scariest place he has ever been.</p></div>
+<div class="cap">Who has sat at the table <small>ALL 11</small></div>
+<div class="hs circle">
+ <a class="g"><div style="background-image:url(https://i.ytimg.com/vi/qhO3fIhNxzY/maxresdefault.jpg);background-position:80% 40%"></div>Brent Bailey</a>
+ <a class="g"><div style="background-image:url(https://i.ytimg.com/vi/Vl07XFJnJDo/maxresdefault.jpg);background-position:60% 40%"></div>Natasha Blasick</a>
+ <a class="g"><div style="background-image:url(https://i.ytimg.com/vi/iW2IyQvAUC4/maxresdefault.jpg);background-position:70% 40%"></div>The Hardings</a>
+ <a class="g"><div style="background-image:url(https://i.ytimg.com/vi/euODeVsyMdo/maxresdefault.jpg);background-position:70% 40%"></div>Pickle + Rivera</a>
+ <a class="g"><div style="background-image:url(https://i.ytimg.com/vi/a_JB0aOjTLs/maxresdefault.jpg);background-position:75% 40%"></div>Susan Lanier</a>
+</div>
+<div class="gl leave"><h3>Leave a story at the table.</h3><p>Something true that happened to you. The hosts read the best one aloud each week. You can stay anonymous.</p>
+ <div class="field">It happened in...<b>Begin</b></div></div>
+<div class="cap">Free films tonight <small>449</small></div>
+<div class="hs films"><img src="../media/posters/killer-revenge.jpg" alt=""><img src="../media/posters/inside-chopped.jpg" alt=""><img src="../media/posters/night-at-the-cinema.jpg" alt=""><img src="../media/posters/flash.jpg" alt=""></div>
+<div class="gl atl"><span class="n">2,396</span><div><b>Places where it happened</b><span>The Atlas: real haunts and filming locations. Find the ones near you.</span></div></div>
+<div class="sp"></div>
+</div>
+<nav class="tabbar"><a class="on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg> Table</a><a><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg> Films</a><a><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg> Atlas</a><a><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg> Story</a><a><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg> You</a></nav>
+
+</div>
+<script>if(/shot=1/.test(location.search)){var c=document.querySelector('.cbar');if(c)c.remove();}</script>
+</body></html>

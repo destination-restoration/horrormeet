@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Concept 01: Blackout | Horror Meet redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#050505}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.cbar{position:sticky;top:0;z-index:99;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#e9e9e9;color:#111;font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:9px 12px}
+.cbar a{color:#111;opacity:.7}.cbar b{letter-spacing:.04em}
+.phone{max-width:430px;margin:0 auto;min-height:100vh;position:relative;overflow-x:clip}
+.hs{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.hs::-webkit-scrollbar{display:none}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,430px);z-index:50}
+
+html{background:#000}
+
+body{background:#000;color:#f5f5f5;font-family:'Inter',sans-serif}
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px}
+.wm{font-family:'Anton',sans-serif;font-size:22px;letter-spacing:.04em}.wm i{font-style:normal;color:#ff1f2d}
+.av{width:34px;height:34px;border-radius:50%;background:#1b1b1b;display:grid;place-items:center;color:#888}
+.lab{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#ff1f2d}
+.hero{position:relative;height:520px;background:#111 url(https://i.ytimg.com/vi/qhO3fIhNxzY/maxresdefault.jpg) 82% center/cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,.92) 78%,#000 100%)}
+.hero .in{position:absolute;left:20px;right:20px;bottom:22px;z-index:2}
+.hero h1{font-family:'Anton',sans-serif;font-weight:400;font-size:52px;line-height:.98;letter-spacing:.005em;text-transform:uppercase;margin:10px 0 12px}
+.hero p{color:#b5b5b5;font-size:15px;line-height:1.45;margin-bottom:18px}
+.row{display:flex;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:#ff1f2d;color:#fff;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px}
+.btn.g{background:#1c1c1c;color:#fff}
+.chips{gap:8px;padding:18px 20px 6px}.chips span{flex:none;border:1px solid #2a2a2a;border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:600;color:#aaa}
+.chips span.on{background:#f5f5f5;color:#000;border-color:#f5f5f5}
+h2{font-family:'Anton',sans-serif;font-weight:400;font-size:26px;letter-spacing:.02em;text-transform:uppercase;padding:26px 20px 12px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font:600 12px 'Inter';color:#777;letter-spacing:.04em;text-transform:none}
+.eps{gap:12px;padding:0 20px}.ep{flex:none;width:240px}
+.ep div{height:135px;border-radius:10px;background:#111 center/cover;margin-bottom:9px}
+.ep b{display:block;font-size:14.5px}.ep span{font-size:12.5px;color:#888}
+.posters{gap:12px;padding:0 20px}.po{flex:none;width:118px;position:relative}
+.po img{width:118px;height:176px;object-fit:cover;border-radius:8px}
+.po em{position:absolute;left:-6px;bottom:22px;font:400 64px/1 'Anton';font-style:normal;color:#000;-webkit-text-stroke:2px #ff1f2d}
+.po span{display:block;font-size:12px;color:#888;margin-top:7px;padding-left:2px}
+.band{margin:30px 20px 0;background:#ff1f2d;border-radius:16px;padding:22px}
+.band h3{font-family:'Anton',sans-serif;font-weight:400;font-size:34px;line-height:1;text-transform:uppercase;margin-bottom:8px}
+.band p{font-size:14.5px;line-height:1.45;margin-bottom:16px}.band .btn{background:#000}
+.places{padding:0 20px}.pl{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid #1c1c1c}
+.pl b{display:block;font-size:15.5px;margin-bottom:3px}.pl span{font-size:12.5px;color:#888}.pl i{font-style:normal;color:#ff1f2d;font-weight:700;font-size:12px;letter-spacing:.12em}
+.foot{padding:26px 20px 120px;color:#555;font-size:12px}
+.tabbar{background:rgba(0,0,0,.92);backdrop-filter:blur(14px);border-top:1px solid #1c1c1c;display:flex;padding:10px 6px calc(14px + env(safe-area-inset-bottom))}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#666}.tabbar a.on{color:#fff}.tabbar a.on svg{color:#ff1f2d}
+
+</style></head><body>
+<div class="cbar"><a href="index.html">&lsaquo; All ten</a><b>CONCEPT 01 &middot; BLACKOUT</b><a href="02-night-feed.html">Next &rsaquo;</a></div>
+<div class="phone">
+
+<div class="top"><div class="wm">HORROR<i>MEET</i></div><div class="av"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div></div>
+<div class="hero"><div class="in">
+  <div class="lab">The S&eacute;ance &middot; Sitting 11</div>
+  <h1>The scariest place I've ever been</h1>
+  <p>Brent Bailey on what he found far underground, at a steam plant in Seattle.</p>
+  <div class="row"><a class="btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg> Watch</a><a class="btn g"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Save</a></div>
+</div></div>
+<div class="hs chips"><span class="on">Tonight</span><span>The S&eacute;ance</span><span>Free films</span><span>The Atlas</span><span>Your stories</span></div>
+<h2>More sittings <small>11 so far</small></h2>
+<div class="hs eps">
+  <a class="ep"><div style="background-image:url(https://i.ytimg.com/vi/Vl07XFJnJDo/maxresdefault.jpg)"></div><b>Natasha Blasick</b><span>Sitting 10 &middot; actress</span></a>
+  <a class="ep"><div style="background-image:url(https://i.ytimg.com/vi/iW2IyQvAUC4/maxresdefault.jpg)"></div><b>Jacob + Sam Harding</b><span>Sitting 9 &middot; Paralysis</span></a>
+  <a class="ep"><div style="background-image:url(https://i.ytimg.com/vi/euODeVsyMdo/maxresdefault.jpg)"></div><b>Michael Pickle + James Rivera</b><span>Sitting 8 &middot; The Dead Place</span></a>
+  <a class="ep"><div style="background-image:url(https://i.ytimg.com/vi/a_JB0aOjTLs/maxresdefault.jpg)"></div><b>Susan Lanier</b><span>Sitting 7 &middot; The Hills Have Eyes</span></a>
+</div>
+<h2>Free tonight <small>449 films, no account</small></h2>
+<div class="hs posters">
+  <a class="po"><img src="../media/posters/killer-revenge.jpg" alt=""><em>1</em><span>Killer Revenge</span></a>
+  <a class="po"><img src="../media/posters/inside-chopped.jpg" alt=""><em>2</em><span>Inside Chopped</span></a>
+  <a class="po"><img src="../media/posters/night-at-the-cinema.jpg" alt=""><em>3</em><span>Night at the Cinema</span></a>
+  <a class="po"><img src="../media/posters/flash.jpg" alt=""><em>4</em><span>FLASH</span></a>
+</div>
+<div class="band"><h3>Got a true story?</h3><p>Send it in. Every week the hosts read the best one at the table. You can stay anonymous.</p><a class="btn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg> Send your story</a></div>
+<h2>Real horror, mapped <small>2,396 places</small></h2>
+<div class="places">
+  <div class="pl"><div><b>The Amityville Horror House</b><span>Amityville, New York</span></div><i>HAUNT</i></div>
+  <div class="pl"><div><b>Bates Motel set</b><span>Universal backlot &middot; Psycho (1960)</span></div><i>FILM</i></div>
+  <div class="pl"><div><b>The Gas Station</b><span>The Texas Chain Saw Massacre (1974)</span></div><i>FILM</i></div>
+</div>
+<div class="foot">No algorithm. No suits. Made by horror people.</div>
+<nav class="tabbar"><a class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg> Home</a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg> S&eacute;ance</a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg> Films</a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg> Atlas</a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg> You</a></nav>
+
+</div>
+<script>if(/shot=1/.test(location.search)){var c=document.querySelector('.cbar');if(c)c.remove();}</script>
+</body></html>

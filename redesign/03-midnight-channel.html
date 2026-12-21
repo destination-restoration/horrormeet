@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Concept 03: Midnight Channel | Horror Meet redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#050505}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.cbar{position:sticky;top:0;z-index:99;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#e9e9e9;color:#111;font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:9px 12px}
+.cbar a{color:#111;opacity:.7}.cbar b{letter-spacing:.04em}
+.phone{max-width:430px;margin:0 auto;min-height:100vh;position:relative;overflow-x:clip}
+.hs{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.hs::-webkit-scrollbar{display:none}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,430px);z-index:50}
+
+html{background:#0a0c11}
+
+body{background:#0a0c11;color:#eef0f4;font-family:'DM Sans',sans-serif}
+.top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:18px;padding:16px 18px;font-size:14px;font-weight:600;color:rgba(255,255,255,.8)}
+.top .wm{font-family:'Bebas Neue';font-size:27px;letter-spacing:.06em;color:#e11d2e;margin-right:auto}
+.bill{position:relative;height:590px;background:#111 url(../media/seance/loops/ep9-jacob-sam-harding.jpg) 18% 100%/auto 134% no-repeat}
+.bill:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,17,.75) 0,rgba(10,12,17,0) 22%,rgba(10,12,17,0) 45%,rgba(10,12,17,.95) 86%,#0a0c11 100%)}
+.bill .in{position:absolute;left:0;right:0;bottom:18px;z-index:2;text-align:center;padding:0 22px}
+.orig{font-size:11px;font-weight:700;letter-spacing:.32em;color:#e11d2e}
+.bill h1{font-family:'Bebas Neue';font-weight:400;font-size:64px;line-height:.9;letter-spacing:.02em;margin:8px 0 10px}
+.tags{font-size:12.5px;color:#aab;margin-bottom:16px}.tags i{font-style:normal;color:#e11d2e;padding:0 6px}
+.row{display:flex;gap:10px;justify-content:center}
+.btn{flex:1;max-width:170px;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#000;font-weight:700;font-size:15px;padding:12px;border-radius:6px}
+.btn.g{background:rgba(255,255,255,.14);color:#fff}
+h2{font-size:17px;font-weight:700;padding:22px 18px 10px;display:flex;justify-content:space-between}h2 a{font-size:12.5px;color:#8a90a0;font-weight:500}
+.r{gap:8px;padding:0 18px}
+.w{flex:none;width:210px;height:118px;border-radius:6px;background:#161a22 center/cover;position:relative;overflow:hidden}
+.w span{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:700;background:rgba(0,0,0,.7);padding:3px 7px;border-radius:3px}
+.w.next:before{content:"NEW TUESDAY 5 PM";position:absolute;top:0;left:0;background:#e11d2e;font-size:10px;font-weight:700;letter-spacing:.08em;padding:4px 8px;border-radius:0 0 6px 0}
+.p{flex:none;width:112px;height:166px;border-radius:6px;object-fit:cover;background:#161a22}
+.t{flex:none;width:112px;height:166px;border-radius:6px;background:linear-gradient(160deg,#1b202b,#0f1218);border:1px solid #232938;padding:12px 10px;display:flex;flex-direction:column;justify-content:flex-end;font-family:'Bebas Neue';font-size:22px;line-height:.95;letter-spacing:.03em}
+.t small{font:500 11px 'DM Sans';color:#8a90a0;margin-top:6px;letter-spacing:0}
+.pl{flex:none;width:250px;border-radius:8px;background:#11151d;border:1px solid #1f2532;padding:14px}
+.pl i{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#e11d2e}.pl b{display:block;font-size:15.5px;margin:6px 0 3px}.pl span{font-size:12.5px;color:#8a90a0}
+.story{margin:26px 18px 0;border-radius:10px;padding:18px;background:linear-gradient(120deg,#2a0a10,#11151d 70%);border:1px solid #3a1118}
+.story b{font-family:'Bebas Neue';font-weight:400;font-size:30px;letter-spacing:.03em;display:block;margin-bottom:4px}.story p{font-size:13.5px;color:#b9bfcc;line-height:1.45;margin-bottom:12px}.story a{font-weight:700;color:#ff5a68;font-size:14px}
+.sp{height:120px}
+.tabbar{background:rgba(10,12,17,.94);backdrop-filter:blur(14px);display:flex;padding:9px 6px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #1a1f2a}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:#7c8394}.tabbar a.on{color:#fff}
+
+</style></head><body>
+<div class="cbar"><a href="index.html">&lsaquo; All ten</a><b>CONCEPT 03 &middot; MIDNIGHT CHANNEL</b><a href="04-night-vision.html">Next &rsaquo;</a></div>
+<div class="phone">
+
+<div class="bill">
+ <div class="top"><span class="wm">HORROR MEET</span><span>S&eacute;ance</span><span>Films</span><span>Atlas</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
+ <div class="in"><div class="orig">A HORROR MEET ORIGINAL</div><h1>The S&eacute;ance</h1>
+  <div class="tags">True stories<i>&bull;</i>Told at the table<i>&bull;</i>New every Tuesday</div>
+  <div class="row"><a class="btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg> Play sitting 11</a><a class="btn g"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> My list</a></div></div>
+</div>
+<h2>The S&eacute;ance: every sitting <a>See all 11</a></h2>
+<div class="hs r">
+ <a class="w next" style="background-image:url(https://i.ytimg.com/vi/qhO3fIhNxzY/maxresdefault.jpg)"><span>11 &middot; Brent Bailey</span></a>
+ <a class="w" style="background-image:url(https://i.ytimg.com/vi/Vl07XFJnJDo/maxresdefault.jpg)"><span>10 &middot; Natasha Blasick</span></a>
+ <a class="w" style="background-image:url(https://i.ytimg.com/vi/iW2IyQvAUC4/maxresdefault.jpg)"><span>9 &middot; Jacob + Sam Harding</span></a>
+ <a class="w" style="background-image:url(https://i.ytimg.com/vi/euODeVsyMdo/maxresdefault.jpg)"><span>8 &middot; Pickle + Rivera</span></a>
+</div>
+<h2>Free indie horror: the Shelf <a>16 films</a></h2>
+<div class="hs r"><img class="p" src="../media/posters/killer-revenge.jpg" alt=""><img class="p" src="../media/posters/inside-chopped.jpg" alt=""><img class="p" src="../media/posters/night-at-the-cinema.jpg" alt=""><img class="p" src="../media/posters/flash.jpg" alt=""><img class="p" src="../media/posters/plantae.jpg" alt=""></div>
+<h2>The classics: the Vault <a>433 films</a></h2>
+<div class="hs r"><div class="t">Nosferatu<small>1922</small></div><div class="t">White Zombie<small>1932</small></div><div class="t">House on Haunted Hill<small>1959</small></div><div class="t">Carnival of Souls<small>1962</small></div></div>
+<h2>Real horror near you: the Atlas <a>2,396 places</a></h2>
+<div class="hs r">
+ <div class="pl"><i>HAUNTED</i><b>The Amityville Horror House</b><span>Amityville, New York</span></div>
+ <div class="pl"><i>FILMING LOCATION</i><b>Bates Motel set</b><span>Universal backlot &middot; Psycho (1960)</span></div>
+ <div class="pl"><i>FILMING LOCATION</i><b>Bagdad Cemetery</b><span>The Texas Chain Saw Massacre (1974)</span></div>
+</div>
+<div class="story"><b>Your story, on the show</b><p>Send in something that really happened to you. The hosts read the best one at the table every week.</p><a>Send your story &rarr;</a></div>
+<div class="sp"></div>
+<nav class="tabbar"><a class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg> Home</a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg> S&eacute;ance</a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg> Films</a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg> Atlas</a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg> Me</a></nav>
+
+</div>
+<script>if(/shot=1/.test(location.search)){var c=document.querySelector('.cbar');if(c)c.remove();}</script>
+</body></html>

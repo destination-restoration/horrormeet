@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Concept 07: Giallo | Horror Meet redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#050505}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.cbar{position:sticky;top:0;z-index:99;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#e9e9e9;color:#111;font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:9px 12px}
+.cbar a{color:#111;opacity:.7}.cbar b{letter-spacing:.04em}
+.phone{max-width:430px;margin:0 auto;min-height:100vh;position:relative;overflow-x:clip}
+.hs{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.hs::-webkit-scrollbar{display:none}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,430px);z-index:50}
+
+html{background:#090212}
+
+body{background:#090212;color:#fff;font-family:'Outfit',sans-serif}
+.phone{background:radial-gradient(circle at 0 0,rgba(255,45,149,.35) 0,transparent 42%),radial-gradient(circle at 100% 28%,rgba(25,227,255,.22) 0,transparent 40%),radial-gradient(circle at 20% 78%,rgba(255,31,61,.22) 0,transparent 42%),#090212}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 20px 4px}
+.wm{font:800 22px 'Syne';letter-spacing:-.02em;background:linear-gradient(90deg,#ff2d95,#ff6a3d 55%,#19e3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bell{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:grid;place-items:center}
+.hi{padding:16px 20px 18px}.hi h1{font:800 38px/1.02 'Syne';letter-spacing:-.03em}.hi h1 em{font-style:normal;color:#ff2d95}.hi p{color:#b9a9cf;font-size:15px;margin-top:8px}
+.hero{margin:0 20px;border-radius:28px;overflow:hidden;position:relative;height:420px;background:#111 url(https://i.ytimg.com/vi/qhO3fIhNxzY/maxresdefault.jpg) 96% center/cover;box-shadow:0 24px 60px rgba(255,45,149,.35)}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,45,149,.75),rgba(25,227,255,.55));mix-blend-mode:color}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(9,2,18,.95))}
+.hero .in{position:absolute;left:20px;right:20px;bottom:20px;z-index:2}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.14em;background:rgba(9,2,18,.6);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 12px;backdrop-filter:blur(8px)}
+.hero h2{font:800 30px/1.04 'Syne';letter-spacing:-.02em;margin:12px 0 6px}.hero p{font-size:14px;color:#e6d9f5}
+.orb{position:absolute;right:20px;top:20px;z-index:2;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#ff2d95,#ff1f3d);display:grid;place-items:center;box-shadow:0 0 0 8px rgba(255,45,149,.2),0 0 40px #ff2d95}
+.pills{gap:12px;padding:24px 20px 6px}
+.pill{flex:none;width:92px;text-align:center;font-size:12.5px;font-weight:600;color:#d9cdea}
+.pill div{width:68px;height:68px;margin:0 auto 8px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#ff2d95,#19e3ff)}
+.pill div span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#12061f;color:#fff}
+h3{font:800 21px 'Syne';letter-spacing:-.02em;padding:24px 20px 12px;display:flex;justify-content:space-between;align-items:baseline}h3 small{font:600 12.5px 'Outfit';color:#19e3ff}
+.df{display:flex;gap:14px;padding:6px 26px 10px;justify-content:center}
+.df a{width:150px;border-radius:20px;overflow:hidden;position:relative;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.df a:first-child{transform:rotate(-4deg)}.df a:last-child{transform:rotate(4deg) translateY(10px)}
+.df img{width:150px;height:222px;object-fit:cover}.df span{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:700;background:#19e3ff;color:#090212;border-radius:999px;padding:4px 9px}
+.glass{margin:26px 20px 0;border-radius:24px;padding:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(18px)}
+.glass b{font:800 23px/1.1 'Syne';display:block;letter-spacing:-.02em}.glass p{font-size:14px;color:#cdbfe0;line-height:1.45;margin:8px 0 14px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;font-weight:700;font-size:14.5px;padding:13px 20px;background:linear-gradient(90deg,#ff2d95,#ff1f3d);box-shadow:0 10px 30px rgba(255,45,149,.45)}
+.btn.c{background:linear-gradient(90deg,#19e3ff,#3d7bff);color:#04121a;box-shadow:0 10px 30px rgba(25,227,255,.35)}
+.map{position:relative;height:120px;border-radius:16px;margin-bottom:14px;background:radial-gradient(circle at 22% 40%,#ff2d95 0,transparent 5%),radial-gradient(circle at 60% 62%,#19e3ff 0,transparent 5%),radial-gradient(circle at 80% 30%,#ff1f3d 0,transparent 5%),radial-gradient(circle at 40% 76%,#19e3ff 0,transparent 4%),repeating-linear-gradient(35deg,rgba(255,255,255,.05) 0 1px,transparent 1px 26px),#0d0518}
+.sp{height:130px}
+.tabbar{bottom:18px;width:min(calc(100% - 40px),390px);border-radius:999px;background:rgba(20,8,34,.78);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.16);display:flex;padding:10px 8px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.tabbar a{flex:1;display:grid;place-items:center;height:44px;border-radius:999px;color:#9d8db8}.tabbar a.on{background:linear-gradient(135deg,#ff2d95,#ff1f3d);color:#fff;box-shadow:0 0 24px rgba(255,45,149,.6)}
+
+</style></head><body>
+<div class="cbar"><a href="index.html">&lsaquo; All ten</a><b>CONCEPT 07 &middot; GIALLO</b><a href="08-candlelight.html">Next &rsaquo;</a></div>
+<div class="phone">
+
+<div class="top"><span class="wm">horror meet</span><span class="bell"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg></span></div>
+<div class="hi"><h1>Lights off.<br>It's <em>story</em> time.</h1><p>A new sitting of The S&eacute;ance is waiting.</p></div>
+<div class="hero"><span class="orb"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></span><div class="in"><span class="badge">THE S&Eacute;ANCE &middot; 11</span>
+ <h2>"The scariest place I've ever been"</h2><p>Brent Bailey, under a Seattle steam plant</p></div></div>
+<div class="hs pills">
+ <a class="pill"><div><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg></span></div>The S&eacute;ance</a><a class="pill"><div><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span></div>Free films</a>
+ <a class="pill"><div><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span></div>The Atlas</a><a class="pill"><div><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg></span></div>Your story</a><a class="pill"><div><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span></div>Sightings</a></div>
+<h3>Tonight's double feature <small>449 free</small></h3>
+<div class="df"><a><img src="../media/posters/killer-revenge.jpg" alt=""><span>FREE</span></a><a><img src="../media/posters/inside-chopped.jpg" alt=""><span>FREE</span></a></div>
+<div class="glass"><b>Got a true story?</b><p>Send it in. The hosts read the best one at the table every week, and you can stay anonymous.</p><a class="btn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg> Send your story</a></div>
+<div class="glass"><div class="map"></div><b>2,396 real horror places</b><p>Filming locations and haunted places, from Amityville to the Bates Motel.</p><a class="btn c"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg> Find the ones near me</a></div>
+<div class="sp"></div>
+<nav class="tabbar"><a class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg></a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></a><a><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a></nav>
+
+</div>
+<script>if(/shot=1/.test(location.search)){var c=document.querySelector('.cbar');if(c)c.remove();}</script>
+</body></html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Concept 05: Case File | Horror Meet redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#050505}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.cbar{position:sticky;top:0;z-index:99;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#e9e9e9;color:#111;font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:9px 12px}
+.cbar a{color:#111;opacity:.7}.cbar b{letter-spacing:.04em}
+.phone{max-width:430px;margin:0 auto;min-height:100vh;position:relative;overflow-x:clip}
+.hs{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.hs::-webkit-scrollbar{display:none}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,430px);z-index:50}
+
+html{background:#14120f}
+
+body{background:#14120f;color:#1b1813;font-family:'IBM Plex Mono',monospace}
+.phone{background:radial-gradient(ellipse at 50% 0,#2a251d 0,#14120f 60%)}
+.hd{padding:18px 18px 14px;color:#e8dcc0;display:flex;justify-content:space-between;align-items:flex-end}
+.hd h1{font:700 25px/1 'IBM Plex Sans Condensed';letter-spacing:.03em;text-transform:uppercase}.hd h1 span{color:#d0392b}
+.hd small{font-size:10.5px;letter-spacing:.14em;color:#8f846d;text-align:right;line-height:1.5}
+.folder{margin:0 14px;position:relative;padding-top:26px}
+.tabx{position:absolute;top:0;left:0;background:#dccb9c;border-radius:8px 8px 0 0;padding:7px 16px 5px;font-size:11.5px;font-weight:600;letter-spacing:.1em}
+.paper{background:#e9dcb5;border-radius:0 10px 10px 10px;padding:16px;box-shadow:0 14px 30px rgba(0,0,0,.5);position:relative;background-image:linear-gradient(#dccb9c 1px,transparent 1px);background-size:100% 26px;background-position:0 -1px}
+.stamp{position:absolute;right:14px;top:14px;border:3px solid #d0392b;color:#d0392b;font:700 15px 'IBM Plex Sans Condensed';letter-spacing:.16em;padding:3px 9px;transform:rotate(7deg);opacity:.85;border-radius:3px}
+.ph{width:62%;aspect-ratio:4/3;background:#222 url(https://i.ytimg.com/vi/qhO3fIhNxzY/maxresdefault.jpg) 86% center/cover;border:7px solid #fbf8ee;border-bottom-width:22px;box-shadow:0 4px 10px rgba(0,0,0,.35);transform:rotate(-2.5deg);filter:contrast(1.05) saturate(.8);margin:2px 0 16px 2px;position:relative}
+.ph:before{content:"";position:absolute;top:-20px;left:26px;width:13px;height:38px;border:2.5px solid #7d8791;border-radius:8px;transform:rotate(9deg)}
+.f{display:grid;grid-template-columns:86px 1fr;font-size:12.5px;line-height:26px}.f dt{color:#7a6c4d;letter-spacing:.08em}.f dd{font-weight:600}
+.red{background:#1b1813;color:#1b1813;border-radius:2px;padding:0 4px}
+.q{font:700 25px/1.12 'IBM Plex Sans Condensed';margin:14px 0 14px;text-transform:uppercase;background:linear-gradient(transparent 58%,#ffe44d 58%);display:inline}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;background:#1b1813;color:#e9dcb5;font-weight:600;letter-spacing:.1em;font-size:13px;padding:14px;border-radius:6px;margin-top:16px}
+.sec{color:#8f846d;font-size:11px;letter-spacing:.2em;padding:26px 18px 10px;display:flex;justify-content:space-between}
+.case{margin:0 14px 8px;background:#211d17;border:1px solid #3a3327;border-left:4px solid #d0392b;border-radius:6px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;color:#e8dcc0}
+.case b{font:700 17px 'IBM Plex Sans Condensed';display:block;letter-spacing:.02em}.case small{font-size:11px;color:#8f846d}.case i{font-style:normal;font-size:10.5px;letter-spacing:.12em;color:#7fbf7a;border:1px solid #3f6a3c;padding:2px 6px;border-radius:3px}
+.exh{gap:12px;padding:4px 18px 8px}.exh div{flex:none;width:112px;background:#fbf8ee;padding:6px 6px 8px;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+.exh div:nth-child(odd){transform:rotate(-1.6deg)}.exh div:nth-child(even){transform:rotate(1.4deg)}
+.exh img{width:100px;height:140px;object-fit:cover}.exh span{display:block;font-size:10px;margin-top:6px;letter-spacing:.06em}
+.tape{margin:26px 0 0;background:#ffd400;color:#111;font:700 14px 'IBM Plex Sans Condensed';letter-spacing:.2em;padding:9px 0;white-space:nowrap;overflow:hidden;transform:rotate(-1.5deg);box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.sub{margin:18px 14px 0;background:#211d17;border:1px dashed #6b5f47;border-radius:8px;padding:16px;color:#e8dcc0}
+.sub b{font:700 22px 'IBM Plex Sans Condensed';text-transform:uppercase;display:block;margin-bottom:6px}.sub p{font-size:12.5px;line-height:1.55;color:#b3a78a}.sub .btn{background:#ffd400;color:#111}
+.loc{margin:0 14px;color:#e8dcc0;font-size:12.5px}.loc div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #2c261d}.loc span{color:#8f846d}
+.sp{height:120px}
+.tabbar{background:#14120f;border-top:1px solid #3a3327;display:flex;padding:10px 6px calc(14px + env(safe-area-inset-bottom))}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;letter-spacing:.12em;color:#8f846d}.tabbar a.on{color:#ffd400}
+
+</style></head><body>
+<div class="cbar"><a href="index.html">&lsaquo; All ten</a><b>CONCEPT 05 &middot; CASE FILE</b><a href="06-zine.html">Next &rsaquo;</a></div>
+<div class="phone">
+
+<div class="hd"><h1>Horror <span>Meet</span><br>Case Files</h1><small>CLEARANCE: MEMBER<br>FILE 11 OF 11</small></div>
+<div class="folder"><div class="tabx">CASE 011 &middot; THE STEAM PLANT</div>
+ <div class="paper"><div class="stamp">OPEN</div>
+  <div class="ph"></div>
+  <dl class="f"><dt>WITNESS</dt><dd>Brent Bailey, actor</dd><dt>LOCATION</dt><dd>Seattle, underground</dd><dt>TAKEN BY</dt><dd>L. Brittain, D. Alamary</dd><dt>DETAILS</dt><dd><span class="red">xxxxxxxxxxxx</span> <span class="red">xxxxxx</span></dd></dl>
+  <p style="margin-top:14px"><span class="q">"The scariest place I've ever been."</span></p>
+  <a class="btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg> PLAY THE STATEMENT</a>
+ </div></div>
+<div class="sec"><span>RECENT CASES: THE S&Eacute;ANCE</span><span>ALL 11 &gt;</span></div>
+<div class="case"><div><b>010 &middot; NATASHA BLASICK</b><small>Statement on record</small></div><i>ON FILE</i></div>
+<div class="case"><div><b>009 &middot; JACOB + SAM HARDING</b><small>Re: Paralysis</small></div><i>ON FILE</i></div>
+<div class="case"><div><b>008 &middot; PICKLE + RIVERA</b><small>Re: The Dead Place</small></div><i>ON FILE</i></div>
+<div class="tape">SUBMIT A STATEMENT &middot; SUBMIT A STATEMENT &middot; SUBMIT A STATEMENT &middot; SUBMIT A STATEMENT</div>
+<div class="sub"><b>Something happened to you?</b><p>File it. Every week the hosts read the best true statement at the table. Your name can stay off the record.</p><a class="btn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg> FILE YOUR STATEMENT</a></div>
+<div class="sec"><span>EXHIBITS: FREE FILMS</span><span>449 &gt;</span></div>
+<div class="hs exh"><div><img src="../media/posters/killer-revenge.jpg" alt=""><span>EXHIBIT A &middot; KILLER REVENGE</span></div><div><img src="../media/posters/inside-chopped.jpg" alt=""><span>EXHIBIT B &middot; INSIDE CHOPPED</span></div><div><img src="../media/posters/night-at-the-cinema.jpg" alt=""><span>EXHIBIT C &middot; NIGHT AT THE CINEMA</span></div><div><img src="../media/posters/flash.jpg" alt=""><span>EXHIBIT D &middot; FLASH</span></div></div>
+<div class="sec"><span>KNOWN LOCATIONS</span><span>2,396 &gt;</span></div>
+<div class="loc"><div>The Amityville Horror House <span>NY</span></div><div>Bates Motel set, Psycho <span>CA</span></div><div>The Gas Station, TCM 1974 <span>TX</span></div></div>
+<div class="sp"></div>
+<nav class="tabbar"><a class="on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> CASES</a><a><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg> EXHIBITS</a><a><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg> LOCATIONS</a><a><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg> SUBMIT</a><a><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg> BADGE</a></nav>
+
+</div>
+<script>if(/shot=1/.test(location.search)){var c=document.querySelector('.cbar');if(c)c.remove();}</script>
+</body></html>
