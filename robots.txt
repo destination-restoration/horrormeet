@@ -2,6 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /seance/
-Disallow: /redesign/
 
 Sitemap: https://horrormeet.com/sitemap.xml
