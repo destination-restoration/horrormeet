@@ -1,17 +1,18 @@
 (function () {
   var PAGE = location.pathname.split('/').pop() || 'index.html';
+  /* 12/21/26: four doors. The Séance first, then what is alive (films, the map);
+     every member room sits behind the one Community door until there is a crowd. */
   var CATS = [
-    { key: 'community', label: 'Community', home: 'index.html#feed', rooms: [
-      ['Sightings', 'index.html#feed'], ['The Board', 'index.html#board'],
-      ['The Basement', 'basement.html']] },
     { key: 'seance', label: 'The Séance', href: 'seance.html' },
     { key: 'films', label: 'Films', home: 'index.html#films', rooms: [
-      ['The Shelf', 'index.html#films'], ['The Vault', 'vault.html'], ['The Circuit', 'festivals.html'],
-      ['The Awards', 'awards.html'], ['The Crew', 'crew.html']] },
-    { key: 'world', label: 'The World', home: 'index.html#news', rooms: [
-      ['News Wire', 'index.html#news'], ['The Atlas', 'index.html#map'],
-      ['Meetups', 'index.html#meetups'], ['The Morgue', 'morgue.html']] },
-    { key: 'market', label: 'Estate Sale', href: 'market.html' }
+      ['The Shelf', 'index.html#films'], ['The Vault', 'vault.html'],
+      ['The Awards', 'awards.html'], ['The Circuit', 'festivals.html']] },
+    { key: 'atlas', label: 'The Atlas', home: 'index.html#map', rooms: [
+      ['The Atlas', 'index.html#map'], ['News Wire', 'index.html#news']] },
+    { key: 'community', label: 'Community', home: 'index.html#feed', rooms: [
+      ['Sightings', 'index.html#feed'], ['The Board', 'index.html#board'],
+      ['The Basement', 'basement.html'], ['Meetups', 'index.html#meetups'],
+      ['The Crew', 'crew.html'], ['Estate Sale', 'market.html'], ['The Morgue', 'morgue.html']] }
   ];
 
   function roomIsCurrent(href) {
@@ -19,7 +20,6 @@
     return href === PAGE;
   }
   function catOfCurrent() {
-    if (PAGE === 'market.html') return 'market';
     if (PAGE === 'seance.html' || /\/seance\//.test(location.pathname)) return 'seance';
     for (var i = 0; i < CATS.length; i++) {
       var c = CATS[i];
@@ -135,7 +135,7 @@
   }
 
   document.addEventListener('click', function (e) {
-    var d = e.target.closest('.guides a, a.tab[data-cat="market"], a.tab[data-cat="seance"], .app-bar .logo');
+    var d = e.target.closest('.guides a, a.tab[data-cat="seance"], .app-bar .logo');
     if (!d) return;
     var href = d.getAttribute('href');
     if (!href || href === '#' || d.classList.contains('on')) return;

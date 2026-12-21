@@ -63,6 +63,31 @@
   .leaflet-popup-content .maplinks a:hover{background:#b3121b}
   .leaflet-popup-content-wrapper{min-width:230px}
   .addmode #mapEl{cursor:crosshair;outline:2px dashed #b3121b}
+  /* home screen (12/21/26) */
+  .home-seance{display:block;border:2px solid #c8a2ff;background:#12061a;margin:10px 0 6px;color:var(--text);font-weight:400;
+    box-shadow:0 0 16px rgba(170,90,255,.35)}
+  .home-seance .hs-img{position:relative;aspect-ratio:16/9;background:#1a0a22 center/cover no-repeat;
+    background-image:radial-gradient(ellipse at 50% 40%, rgba(255,170,60,.28) 0, rgba(120,40,160,.3) 40%, transparent 72%)}
+  .home-seance .hs-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;
+    background:rgba(10,6,7,.72);border:2px solid #fff;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;padding-left:4px}
+  .home-seance .hs-body{padding:12px 14px 16px}
+  .home-seance .hs-kick{font-family:'Rye',Georgia,serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#ffb347}
+  .home-seance h2{margin:6px 0 6px;font-family:Georgia,serif;font-size:22px;line-height:1.2;color:var(--white)}
+  .home-seance p{margin:0 0 12px;color:var(--dim);font-size:14.5px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .home-seance .btn{display:inline-block}
+  .home-under{margin:6px 4px 0}
+  .home-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .home-actions .btn{display:inline-block}
+  .home-story h3,.home-atlas h3{font-family:'Rye',Georgia,serif;font-weight:400;color:var(--red);letter-spacing:.06em;font-size:16px}
+  .home-films{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 0}
+  .home-films a{display:block;color:var(--dim);font-weight:400;font-size:11.5px;line-height:1.25;text-align:center}
+  .home-films img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;border:2px solid var(--line);margin-bottom:4px;background:#111}
+  .home-films a:hover img{border-color:var(--red)}
+  a.home-atlas{display:block;color:var(--text);font-weight:400;
+    background:radial-gradient(circle at 82% 30%, rgba(179,18,27,.35) 0, transparent 9%),radial-gradient(circle at 68% 70%, rgba(232,217,160,.22) 0, transparent 7%),
+      radial-gradient(circle at 90% 78%, rgba(179,18,27,.3) 0, transparent 8%),var(--panel)}
+  .home-more{margin:22px 4px 0;font-size:14px;color:var(--dim)}
+  .home-more span{color:var(--faint);font-size:12.5px}
   h1.brandline{font-family:'Rye',Georgia,serif;font-size:17px;font-weight:400;color:var(--white);letter-spacing:.04em;margin:14px 0 12px;line-height:1.35}
   h1.brandline span{display:block;font-family:Georgia,serif;font-size:13.5px;color:var(--dim);letter-spacing:0;margin-top:3px}
 </style>
@@ -123,33 +148,54 @@
     <button type="submit" aria-label="Search">Search</button>
   </form>
   <nav class="tabs">
-    <button class="tab active" data-tab="home"><span>Home</span></button>
-    <button class="tab" data-tab="feed"><span>Sightings</span></button>
-    <button class="tab" data-tab="board"><span>Board</span></button>
-    <button class="tab" data-tab="films"><span>Films</span></button>
-    <button class="tab" data-tab="news"><span>News</span></button>
-    <button class="tab" data-tab="map"><span>Map</span></button>
-    <button class="tab" data-tab="meetups"><span>Meetups</span></button>
+    <a class="tab" href="seance.html"><span>The S&eacute;ance</span></a>
+    <a class="tab" href="index.html#films"><span>Films</span></a>
+    <a class="tab" href="index.html#map"><span>The Atlas</span></a>
+    <a class="tab" href="index.html#feed"><span>Community</span></a>
   </nav>
-  <div class="guides">
-    <a href="festivals.html"><span>🎟 CIRCUIT</span></a>
-    <a href="vault.html"><span>🗝 VAULT</span></a>
-    <a href="awards.html"><span>🏆 AWARDS</span></a>
-    <a href="seance.html"><span>🕯 SÉANCE</span></a>
-    <a href="market.html"><span>🩸 ESTATE SALE</span></a>
-    <a href="basement.html"><span>🔦 BASEMENT</span></a>
-    <a href="rooms.html"><span>🚪 ROOMS</span></a>
-    <a href="morgue.html"><span>⚰ MORGUE</span></a>
-    <a href="crew.html"><span>🎬 CREW</span></a>
-    <a href="press.html"><span>📰 PRESS</span></a>
-  </div>
+  <div class="guides"></div>
 </header>
 
 <main class="wrap">
 
-  <!-- HOME TAB -->
+  <!-- HOME TAB: the show first, then what is alive (films, the map). 12/21/26 -->
   <section id="tab-home">
-  <h1 class="brandline">Horror Meet <span>the horror fans' own site: real filming locations, haunted places, premiere Q&amp;As and free horror films.</span></h1>
+  <h1 class="brandline">Horror Meet <span>the home of The S&eacute;ance: true scary stories told at the table, free horror films, and a map of real horror.</span></h1>
+
+    <a class="home-seance" id="homeSeance" href="seance.html">
+      <div class="hs-img" id="hsImg"><span class="hs-play" aria-hidden="true">&#9654;</span></div>
+      <div class="hs-body">
+        <div class="hs-kick" id="hsKick">&#128367; The S&eacute;ance &middot; a new sitting every week</div>
+        <h2 id="hsTitle">The S&eacute;ance</h2>
+        <p id="hsSum">Horror people sit down at the table in Laurel Canyon and tell the true story they do not tell anywhere else.</p>
+        <span class="btn" id="hsBtn">&#9654; Watch the latest sitting</span>
+      </div>
+    </a>
+    <p class="hint home-under"><a href="seance.html">Every sitting &rarr;</a></p>
+
+    <div class="card home-story"><div class="pad">
+      <h3>Got a true story?</h3>
+      <p class="body-text">Send it in. Every week the hosts pick the best one and read it at the table on The S&eacute;ance. We ask you first, and you can stay anonymous.</p>
+      <div class="home-actions"><a class="btn" href="index.html#feed">Send your story</a></div>
+    </div></div>
+
+    <div class="section-note">Free horror films</div>
+    <div class="home-films" id="homeFilms"></div>
+    <div class="home-actions">
+      <a class="btn" href="index.html#films">The Shelf: indie horror</a>
+      <a class="btn ghost" href="vault.html">The Vault: the classics</a>
+    </div>
+    <p class="hint home-under">Made a horror film? <a href="index.html#films">Put it on the Shelf.</a> It costs nothing, and you keep your own watch link.</p>
+
+    <div class="section-note">The Atlas</div>
+    <a class="card home-atlas" href="index.html#map"><div class="pad">
+      <h3>A map of real horror</h3>
+      <p class="body-text"><span id="homeAtlasN">2,300+</span> filming locations and haunted places, from Amityville to Elm Street. Find the ones near you.</p>
+      <div class="home-actions"><span class="btn">Open the map</span></div>
+    </div></a>
+
+    <p class="home-more">More inside: <a href="index.html#feed">Community</a> <span>(sightings, the board, the basement, meetups, the crew, the estate sale)</span> &middot; <a href="index.html#news">News Wire</a></p>
+
   <!-- pinned bounty -->
   <section class="bounty" id="bounty">
     <div class="pin">📌 Pinned · The Bounty</div>
@@ -161,25 +207,6 @@
     </div>
   </section>
 
-    <div class="section-note">What this place is</div>
-    <p style="color:var(--dim);font-size:15px;margin:6px 0 14px;max-width:60ch">HorrorMeet is the horror fans' own house: built by working horror filmmakers, moderated by humans, free forever, no algorithm, no ads. Pick a door.</p>
-    <div class="card"><div class="pad" style="padding:12px 14px">
-      <p class="body-text" style="font-size:14.5px;margin:0">👻 <b data-open="feed" style="color:var(--red);cursor:pointer">Sightings</b>: real encounters, every post reviewed by a human mod<br>
-      🗣 <b data-open="board" style="color:var(--red);cursor:pointer">The Board</b>: live threads, no junk feed<br>
-      🎬 <b data-open="films" style="color:var(--red);cursor:pointer">The Film Shelf</b>: indie horror free to watch, filmmakers list free, fans rate in tombstones<br>
-      🗞 <b data-open="news" style="color:var(--red);cursor:pointer">The Wire</b>: every horror and paranormal headline, refreshed hourly<br>
-      🗺 <b data-open="map" style="color:var(--red);cursor:pointer">The Atlas</b>: a map of real horror, Amityville to Elm Street, add your own<br>
-      📅 <b data-open="meetups" style="color:var(--red);cursor:pointer">Meetups</b>: conventions, festivals, and crew captains<br>
-      🎟 <a href="festivals.html">The Circuit</a>: every horror festival worth your submission fee, ranked<br>
-      🗝 <a href="vault.html">The Vault</a>: the public-domain masters, streaming free<br>
-      🏆 <a href="awards.html">The Awards</a>: annual, lore-verified, gleefully subjective<br>
-      🕯 <a href="seance.html">The Séance</a>: live Q&amp;As with the people who make horror<br>
-      🩸 <a href="market.html">The Estate Sale</a>: buy, sell, trade the macabre<br>
-      🔦 <a href="basement.html">The Basement</a>: the live room, right now<br>
-      🚪 <a href="rooms.html">The Rooms</a>: homes for orphaned communities (Amino refugees welcome)<br>
-      ⚰ <a href="morgue.html">The Morgue</a>: the community lore wiki<br>
-      🎬 <a href="crew.html">The Crew</a>: for-hire directory and casting board</p>
-    </div>
     <div class="card" id="sixNotes" style="margin-top:14px"><div class="pad" style="padding:12px 14px">
       <div class="section-note" style="margin:0 0 6px">🎵 The Six Notes</div>
       <p class="body-text" style="font-size:14.5px;margin:0 0 8px">The tune from <i>The Other Tenant</i>. Six notes. It never resolves. Hum the six. <b>Never the seventh.</b></p>
@@ -205,7 +232,6 @@
       </div>
       <div id="composerAnon">
         <h3 style="margin:0 0 4px;font-family:Georgia,serif;text-transform:none;letter-spacing:0;color:var(--text);font-size:17px">Members can post sightings</h3>
-        <p class="hint" style="margin:0 0 10px;color:var(--text)">🕯️ <b style="color:var(--red)">Read on The Séance:</b> every week the hosts pick the best sighting and read it at the table on the show. We ask you first, and you can stay anonymous.</p>
         <p class="hint" style="margin:0 0 12px">Sign in with your email and password, or claim a handle. Both take under a minute.</p>
         <div class="actions" style="margin:0">
           <a class="btn red" href="signin.html?next=index.html%23feed">Sign in</a>
@@ -393,8 +419,8 @@
   <div class="actions" style="margin-top:8px"><span class="hint"><span id="authFixClose" style="color:var(--red);cursor:pointer">Close</span> · Still stuck? <a href="mailto:hello@horrormeet.com">Email the house</a> and he'll let you in by hand.</span></div>
 </div>
 <div class="toast" id="toast"></div>
-<script type="module" src="app.js?v=35"></script>
-<script defer src="nav.js?v=11"></script>
+<script type="module" src="app.js?v=36"></script>
+<script defer src="nav.js?v=12"></script>
 <script type="module" src="live.js?v=9"></script>
 </body>
 </html>

@@ -1033,7 +1033,7 @@ async function loadMe() {
     await sb.auth.signOut();
     await refreshSession();
     toast('Logged out. Sleep with the lights on.');
-    document.querySelector('.tab[data-tab="feed"]')?.click();
+    location.hash = '#feed';
   };
   $('meEditorWrap')?.classList.remove('hidden');
   $('meDeleteWrap')?.classList.remove('hidden');
@@ -1101,20 +1101,69 @@ loadAlmanac();
 /* deep-link tabs: index.html#films etc */
 
 
-/* home screen: open-a-door links + live stats */
-document.querySelectorAll('[data-open]').forEach((el) =>
-  el.addEventListener('click', () => document.querySelector(`.tab[data-tab="${el.dataset.open}"]`)?.click())
-);
+/* home screen (12/21/26): the latest Séance up top, then free films, then the map.
+   everything here is a plain link, so the hash router does the door-opening. */
 (async () => {
-  const el = $('homeStats');
-  if (!el) return;
-  const [m, s, f] = await Promise.all([
-    sb.from('profiles').select('id', { count: 'exact', head: true }),
-    sb.from('sightings').select('id', { count: 'exact', head: true }).eq('status', 'approved'),
-    sb.from('films').select('id', { count: 'exact', head: true }).eq('status', 'approved'),
+  const hero = $('homeSeance');
+  if (!hero) return;
+  const pl = (n, w) => `${(n ?? 0).toLocaleString('en-US')} ${w}${(n ?? 0) === 1 ? '' : 's'}`;
+  const [sit, films, vault, spots] = await Promise.all([
+    sb.from('seance_sittings').select('id,guest,guest_role,youtube_id,summary,happened_at,premiere_at', { count: 'exact' })
+      .eq('status', 'published').neq('kind', 'qa').order('happened_at', { ascending: false, nullsFirst: false }).limit(40),
+    sb.from('films').select('id,title,poster_url', { count: 'exact' }).eq('status', 'approved')
+      .order('featured', { ascending: false }).order('created_at', { ascending: false }).limit(50),
+    sb.from('vault_films').select('identifier', { count: 'exact', head: true }).eq('hidden', false),
+    sb.from('map_spots').select('id', { count: 'exact', head: true }).eq('status', 'approved'),
   ]);
-  const pl = (n, w) => `${n ?? 0} ${w}${(n ?? 0) === 1 ? '' : 's'}`;
-  el.textContent = `${pl(m.count, 'member')} inside · ${pl(s.count, 'sighting')} on record · ${pl(f.count, 'film')} on the shelf · founded 2026, Laurel Canyon`;
+
+  /* the hero: a scheduled premiere wins (soonest first), otherwise the newest sitting that is out */
+  const rows = (sit.data || []).filter((r) => r.youtube_id);
+  const now = Date.now();
+  const at = (r) => new Date(r.premiere_at || r.happened_at).getTime();
+  const upcoming = rows.filter((r) => r.premiere_at && at(r) > now - 3 * 3600e3).sort((x, y) => at(x) - at(y))[0];
+  const r = upcoming || rows.slice().sort((x, y) => at(y) - at(x))[0];
+  if (r) {
+    hero.href = 'seance.html#' + (upcoming ? 'premiere' : 'sit-' + r.id);
+    const img = $('hsImg');
+    const id = encodeURIComponent(r.youtube_id);
+    const probe = new Image();
+    /* YouTube answers a missing full-size thumbnail with a 120px grey card, not an error */
+    probe.onload = () => {
+      const src = probe.naturalWidth > 320 ? probe.src : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+      img.style.backgroundImage = `url("${src}")`;
+    };
+    probe.onerror = () => { img.style.backgroundImage = `url("https://i.ytimg.com/vi/${id}/hqdefault.jpg")`; };
+    probe.src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+    if (upcoming) {
+      const when = new Date(r.premiere_at).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' });
+      $('hsKick').textContent = at(r) <= now ? '\u{1F56F} The Séance \u00b7 premiering now' : `\u{1F56F} The Séance \u00b7 premieres ${when} PT`;
+      $('hsBtn').textContent = at(r) <= now ? '\u25B6 Watch the premiere' : 'See the premiere';
+    } else {
+      $('hsKick').textContent = '\u{1F56F} The Séance \u00b7 the latest sitting';
+    }
+    $('hsTitle').textContent = r.guest;
+    if (r.summary) $('hsSum').textContent = r.summary;
+  }
+
+  /* four posters off the Shelf */
+  const withPoster = (films.data || []).filter((f) => f.poster_url).slice(0, 4);
+  const fb = $('homeFilms');
+  if (fb && withPoster.length) {
+    fb.innerHTML = withPoster.map((f) =>
+      `<a href="index.html#films"><img src="${esc(f.poster_url)}" alt="${esc(f.title)} poster" loading="lazy">${esc(f.title)}</a>`).join('');
+  }
+
+  if (spots.count) $('homeAtlasN').textContent = spots.count.toLocaleString('en-US');
+  const st = $('homeStats');
+  if (st) {
+    st.textContent = [
+      sit.count ? pl(sit.count, 'sitting') + ' of The Séance' : null,
+      films.count ? pl(films.count, 'indie film') + ' on the Shelf' : null,
+      vault.count ? pl(vault.count, 'free classic') + ' in the Vault' : null,
+      spots.count ? pl(spots.count, 'place') + ' on the Atlas' : null,
+      'founded 2026, Laurel Canyon',
+    ].filter(Boolean).join(' \u00b7 ');
+  }
 })();
 
 
