@@ -1153,7 +1153,7 @@ loadAlmanac();
       `<a href="index.html#films"><img src="${esc(f.poster_url)}" alt="${esc(f.title)} poster" loading="lazy">${esc(f.title)}</a>`).join('');
   }
 
-  if (spots.count) $('homeAtlasN').textContent = spots.count.toLocaleString('en-US');
+  if (spots.count) $('homeSpotsN').textContent = spots.count.toLocaleString('en-US');
   const st = $('homeStats');
   if (st) {
     st.textContent = [
