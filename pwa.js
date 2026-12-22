@@ -12,6 +12,33 @@
   var isMobile = isIOS || /Android/.test(ua);
   if (standalone) d.documentElement.classList.add('hm-app');
 
+  /* the app's front door (12/22/26, Landon): inside the iPhone and Android apps you sign in or
+     register before anything else. The website itself stays open to read. */
+  (function () {
+    if (!native) return;
+    var page = location.pathname.split('/').pop() || 'index.html';
+    if (/^(join|signin|terms|privacy|rules|delete-account|offline)\.html$/.test(page)) return;
+    var has = false;
+    try { has = !!ls.getItem('sb-lwwtlsxvbzmddwdcbsnj-auth-token'); } catch (e) {}
+    if (has) return;
+    var el = d.createElement('div');
+    el.id = 'hmDoor';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#000;color:#f5f5f5;display:flex;flex-direction:column;' +
+      'justify-content:center;align-items:center;text-align:center;padding:calc(env(safe-area-inset-top) + 24px) 28px calc(env(safe-area-inset-bottom) + 24px);' +
+      'font:16px/1.5 Inter,-apple-system,sans-serif';
+    el.innerHTML =
+      '<img src="/icon-192.png" alt="" width="96" height="96" style="border-radius:22px;margin-bottom:22px">' +
+      '<div style="font:400 44px/1 Anton,Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase">Horror Meet</div>' +
+      '<p style="color:#b8b8b8;margin:14px 0 30px;max-width:330px">The haunted places near you, true stories at The S\u00e9ance table, free horror films, and the people who love all of it.</p>' +
+      '<a href="/join.html?ref=app-door" style="display:block;width:100%;max-width:330px;background:#ff1f2d;color:#fff;font-weight:700;font-size:17px;padding:15px 0;border-radius:999px;text-decoration:none">Create a free account</a>' +
+      '<a href="/signin.html" style="display:block;width:100%;max-width:330px;margin-top:12px;background:#1c1c1c;color:#fff;font-weight:700;font-size:17px;padding:15px 0;border-radius:999px;text-decoration:none">I have an account</a>' +
+      '<p style="color:#777;font-size:12.5px;margin:26px 0 0">Free. No ads. By joining you agree to the <a href="/terms.html" style="color:#aaa">terms</a> and <a href="/privacy.html" style="color:#aaa">privacy policy</a>.</p>';
+    d.documentElement.style.overflow = 'hidden';
+    (d.body || d.documentElement).appendChild(el);
+  })();
+
   if ('serviceWorker' in navigator) {
     w.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
   }
