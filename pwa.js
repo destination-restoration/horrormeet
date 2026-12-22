@@ -16,6 +16,9 @@
      register before anything else. The website itself stays open to read. */
   (function () {
     if (!native) return;
+    /* iPhone builds 1 to 3 open every page but the home page in Safari, so nobody could ever get
+       past this door in them. Only builds with the in-app browser plugin (build 4 and up) get it. */
+    try { if (w.Capacitor && typeof w.Capacitor.isPluginAvailable === 'function' && !w.Capacitor.isPluginAvailable('Browser')) return; } catch (e) {}
     var page = location.pathname.split('/').pop() || 'index.html';
     if (/^(join|signin|terms|privacy|rules|delete-account|offline)\.html$/.test(page)) return;
     var has = false;
