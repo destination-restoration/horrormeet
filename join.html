@@ -89,6 +89,13 @@
     <h3 style="margin:0 0 6px">Check your email</h3>
     <p class="hint" style="margin:0 0 10px">One confirmation email is on its way to <span id="jEmailEcho" style="color:var(--white)"></span>. Click the link inside once, and from then on you sign in with your email and password. Check spam if it's shy.</p>
     <div class="actions"><a class="btn" href="signin.html">I confirmed it, sign me in</a><button class="btn ghost" id="jBack">Use a different email</button></div>
+  </div>
+
+  <div class="pad hidden" id="step3">
+    <h3 style="margin:0 0 6px">You already have an account</h3>
+    <p class="hint" style="margin:0 0 10px"><span id="jHaveEcho" style="color:var(--white)"></span> is already a Horror Meet member, so there is nothing to confirm and no new email is coming. Sign in with the password you chose before. If you do not remember it, we will email you a link to set a new one.</p>
+    <div class="actions"><a class="btn red" href="signin.html">Sign in</a><button class="btn" id="jReset">Email me a reset link</button><button class="btn ghost" id="jBack3">Use a different email</button></div>
+    <p class="hint hidden" id="jResetNote" style="margin:12px 0 0;color:var(--white)"></p>
   </div></div>
 
   <footer>By registering you agree to the <a href="terms.html">terms of use</a> and the <a href="rules.html">house rules</a>. Read the <a href="privacy.html">privacy policy</a>.<br><span class="social">follow the house: <a href="https://www.instagram.com/horrormeetapp" target="_blank" rel="noopener">Instagram @horrormeetapp</a> · <a href="https://www.youtube.com/@HorrorMeet" target="_blank" rel="noopener">YouTube</a></span><br><a href="press.html">press</a></footer>
@@ -133,12 +140,23 @@ $('jSend').addEventListener('click', async () => {
   $('jSend').disabled = true;
   let firstTouch = {};
   try { firstTouch = JSON.parse(localStorage.getItem('hm_ref') || '{}') || {}; } catch (_) {}
-  const { error } = await sb.auth.signUp({ email, password, options: {
+  const { data: made, error } = await sb.auth.signUp({ email, password, options: {
     emailRedirectTo: 'https://horrormeet.com',
     data: { ref: firstTouch.ref || new URLSearchParams(location.search).get('ref') || 'direct', landing: firstTouch.landing || null, gate: (() => { try { return localStorage.getItem('hm_gate'); } catch (_) { return null; } })() },
   } });
   $('jSend').disabled = false;
-  if (error) return toast(error.message.includes('already registered') ? 'That email already has an account. Sign in on the main page.' : error.message);
+  /* an email that is already a member comes back with no error and no identities, and no email is sent */
+  const already = (error && error.message.includes('already registered')) || (!error && made?.user && Array.isArray(made.user.identities) && made.user.identities.length === 0);
+  if (already) {
+    try { sessionStorage.setItem('hm_email', email); } catch (_) {}
+    $('jHaveEcho').textContent = email;
+    $('jResetNote').classList.add('hidden');
+    $('step1').classList.add('hidden');
+    $('step3').classList.remove('hidden');
+    return;
+  }
+  if (error) return toast(error.message);
+  try { sessionStorage.setItem('hm_email', email); } catch (_) {}
   localStorage.setItem('hm_join', JSON.stringify({
     u, phone: $('jPhone').value.trim() || null,
     fav_movie: $('jMovie').value.trim() || null,
@@ -152,6 +170,17 @@ $('jSend').addEventListener('click', async () => {
 });
 
 $('jBack').addEventListener('click', () => { $('step2').classList.add('hidden'); $('step1').classList.remove('hidden'); });
+$('jBack3').addEventListener('click', () => { $('step3').classList.add('hidden'); $('step1').classList.remove('hidden'); });
+$('jReset').addEventListener('click', async () => {
+  const email = $('jEmail').value.trim();
+  $('jReset').disabled = true;
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: 'https://horrormeet.com/signin.html' });
+  const note = $('jResetNote');
+  note.classList.remove('hidden');
+  if (error) { note.textContent = /rate|seconds/i.test(error.message) ? 'A reset link was just sent. Give it a minute, then check your inbox and spam.' : error.message; }
+  else note.textContent = 'Reset link sent to ' + email + '. Open the newest email from Horror Meet (check spam), tap the link and set a new password. Then come back here and sign in with it.';
+  setTimeout(() => { $('jReset').disabled = false; }, 60000);
+});
 </script>
 <script defer src="nav.js?v=13"></script>
 <script type="module" src="live.js?v=9"></script>
