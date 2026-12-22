@@ -14,19 +14,19 @@ try {
     const here = new URL('./seance.html#premiere', import.meta.url).href;
     const el = document.createElement('div');
     el.id = 'hmPrem';
-    el.style.cssText = 'position:relative;z-index:1200;background:#b3121b;color:#fff;font:600 13.5px/1.35 Helvetica,Arial,sans-serif;text-align:center;padding:calc(8px + env(safe-area-inset-top)) 36px 8px';
-    /* in the app the banner sits under the clock, so it takes the safe area and the header below gives it up */
-    if (!document.getElementById('hmPremCss')) { const st = document.createElement('style'); st.id = 'hmPremCss'; st.textContent = '#hmPrem ~ header.app{padding-top:0!important}html.hm-app body:has(#hmPrem){padding-top:0!important}'; document.head.appendChild(st); }
+    el.style.cssText = 'position:relative;z-index:1200;background:#b3121b;color:#fff;font:600 13.5px/1.35 Helvetica,Arial,sans-serif;text-align:center;padding:8px 36px';
     const live = () => Date.now() >= at.getTime();
     const when = at.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' });
     const paint = () => {
       el.innerHTML = (live() ? '\u{1F534} LIVE NOW: ' : '\u{1F56F} THE SÉANCE PREMIERE \u00b7 ' + when + ' PT \u00b7 ')
         + r.guest.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + ' <a href="' + here + '" style="color:#fff;text-decoration:underline;margin-left:6px">'
         + (live() ? 'Watch now' : 'Watch it live') + '</a>'
-        + '<button aria-label="Close" style="position:absolute;right:8px;top:calc(4px + env(safe-area-inset-top));background:none;border:0;color:#fff;font-size:18px;cursor:pointer">\u00d7</button>';
+        + '<button aria-label="Close" style="position:absolute;right:8px;top:4px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer">\u00d7</button>';
       el.querySelector('button').onclick = () => { try { sessionStorage.setItem('hm_prem_x_' + r.premiere_at, '1'); } catch (_) {} el.remove(); };
     };
     paint(); setInterval(paint, 60e3);
-    document.body.prepend(el);
+    /* inside the header when there is one, so it sits below the phone's clock and stays with the sticky header */
+    const hd = document.querySelector('header.app');
+    if (hd) hd.prepend(el); else document.body.prepend(el);
   }
 } catch (_) { /* a banner must never break a page */ }
