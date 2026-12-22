@@ -278,10 +278,15 @@ function showMe(pos, fly) {
   renderNear();
 }
 function locateMe(loud) {
-  if (!navigator.geolocation) { if (loud) toast('This browser cannot share a location.'); return; }
+  /* inside the iPhone app, ask through the native plugin: the web API makes iOS ask twice (app, then "horrormeet.com") */
+  const capGeo = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Geolocation;
+  if (!capGeo && !navigator.geolocation) { if (loud) toast('This browser cannot share a location.'); return; }
   const btn = $('mapMeBtn');
   if (btn && loud) btn.textContent = 'Finding you...';
-  navigator.geolocation.getCurrentPosition((p) => {
+  const getPos = capGeo
+    ? (ok, bad, opts) => capGeo.getCurrentPosition(opts).then(ok, bad)
+    : (ok, bad, opts) => navigator.geolocation.getCurrentPosition(ok, bad, opts);
+  getPos((p) => {
     const pos = { lat: p.coords.latitude, lng: p.coords.longitude };
     try { localStorage.setItem('hm_me', JSON.stringify({ lat: +pos.lat.toFixed(3), lng: +pos.lng.toFixed(3) })); } catch (_) {}
     if (btn) btn.textContent = '\u25CE Near me';
