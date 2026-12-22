@@ -1202,7 +1202,7 @@ document.addEventListener('click', async (e) => {
     if (!session) return joinPrompt('report');
     const reason = prompt('What is wrong with this ' + (rp.dataset.kind === 'reply' ? 'reply' : 'comment') + '?');
     if (reason === null) return;
-    const { error } = await sb.from('reports').insert({ target_type: rp.dataset.kind, target_id: Number(rp.dataset.id), reporter: session.user.id, reason });
+    const { error } = await sb.from('reports').insert({ target_type: rp.dataset.kind, target_id: Number(rp.dataset.id), reporter: session.user.id, reason: reason.slice(0, 500) });
     toast(error ? error.message : 'Reported. Thank you for keeping the walls.');
   }
 });

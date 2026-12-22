@@ -113,7 +113,7 @@ function render(m, name) {
   el.querySelector('.m-report')?.addEventListener('click', async () => {
     const reason = prompt('What is wrong with this message?');
     if (reason === null) return;
-    const { error } = await sb.from('reports').insert({ target_type: 'chat', target_id: Number(m.id), reporter: meId, reason: (reason ? reason + ' ' : '') + '[@' + name + ': ' + String(m.body || '').slice(0, 200) + ']' });
+    const { error } = await sb.from('reports').insert({ target_type: 'chat', target_id: Number(m.id), reporter: meId, reason: ((reason ? reason.slice(0, 240) + ' ' : '') + '[@' + name + ': ' + String(m.body || '').slice(0, 200) + ']').slice(0, 500) });
     toast(error ? error.message : 'Reported. The mods will look.');
   });
   el.querySelector('.zap')?.addEventListener('click', async () => {
