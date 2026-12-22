@@ -1,5 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { joinPrompt } from './gate.js';
+import { blockedIds, blockMember, unblockMember, blockedList, modLinks } from './blocks.js?v=1';
 
 export const SUPABASE_URL = 'https://lwwtlsxvbzmddwdcbsnj.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_HexDGBDO-zSLkasLjsR6rw__Vi8JMZD';
@@ -616,8 +617,11 @@ async function loadFeed() {
     .limit(50);
   const feed = $('feed');
   if (error) { feed.innerHTML = `<div class="empty">Signal lost. Refresh.</div>`; return; }
-  if (!data.length) { feed.innerHTML = `<div class="empty">No approved sightings yet. Be the first thing on this board.</div>`; return; }
-  feed.innerHTML = data.map((s) => `
+  const blocked = await blockedIds(sb);
+  const rows = data.filter((s) => !blocked.has(s.author));
+  if (!rows.length) { feed.innerHTML = `<div class="empty">No approved sightings yet. Be the first thing on this board.</div>`; return; }
+  const meId = session?.user?.id;
+  feed.innerHTML = rows.map((s) => `
     <article class="card" data-id="${s.id}">
       <div class="pad">
         <div class="post-head"><span class="u">@${esc(s.profiles?.username || 'anonymous')}</span> · ${timeAgo(s.created_at)}</div>
@@ -630,6 +634,7 @@ async function loadFeed() {
       <div class="card-actions">
         <button class="c-toggle">💬 Comments</button>
         <button class="c-report">Report</button>
+        ${s.author && s.author !== meId ? `<button class="m-block" data-author="${s.author}" data-uname="${esc(s.profiles?.username || '')}">Block</button>` : ''}
       </div>
       <div class="comments">
         <div class="c-list"><span class="hint">Loading...</span></div>
@@ -668,12 +673,15 @@ async function loadFeed() {
 async function loadComments(id, card) {
   const { data } = await sb
     .from('comments')
-    .select('body,created_at,profiles(username)')
+    .select('id,author,body,created_at,profiles(username)')
     .eq('sighting_id', id)
     .order('created_at');
   const list = card.querySelector('.c-list');
-  list.innerHTML = (data || []).length
-    ? data.map((c) => `<div class="comment"><span class="u">@${esc(c.profiles?.username || 'anonymous')}</span>${esc(c.body)}</div>`).join('')
+  const blocked = await blockedIds(sb);
+  const rows = (data || []).filter((c) => !blocked.has(c.author));
+  const meId = session?.user?.id;
+  list.innerHTML = rows.length
+    ? rows.map((c) => `<div class="comment">${c.author !== meId ? modLinks('comment', c.id, c.author, c.profiles?.username || '') : ''}<span class="u">@${esc(c.profiles?.username || 'anonymous')}</span>${esc(c.body)}</div>`).join('')
     : `<span class="hint">No comments yet.</span>`;
 }
 
@@ -799,7 +807,7 @@ async function loadThreads() {
   renderRoomBar();
   let q = sb
     .from('threads')
-    .select('id,title,body,created_at,pinned,room_id,profiles(username)')
+    .select('id,author,title,body,created_at,pinned,room_id,profiles(username)')
     .eq('status', 'approved');
   q = currentRoom === null ? q.is('room_id', null) : q.eq('room_id', currentRoom);
   const { data, error } = await q
@@ -808,8 +816,11 @@ async function loadThreads() {
     .limit(50);
   const box = $('threads');
   if (error) { box.innerHTML = `<div class="empty">Signal lost. Refresh.</div>`; return; }
-  if (!data.length) { box.innerHTML = `<div class="empty">${currentRoom === null ? 'No threads yet. Start the first conversation.' : 'This room is empty and waiting. First one to post owns the couch.'}</div>`; return; }
-  box.innerHTML = data.map((t) => `
+  const blocked = await blockedIds(sb);
+  const rows = data.filter((t) => !blocked.has(t.author));
+  if (!rows.length) { box.innerHTML = `<div class="empty">${currentRoom === null ? 'No threads yet. Start the first conversation.' : 'This room is empty and waiting. First one to post owns the couch.'}</div>`; return; }
+  const meId = session?.user?.id;
+  box.innerHTML = rows.map((t) => `
     <article class="card" data-tid="${t.id}">
       <div class="pad">
         <div class="post-head">${t.pinned ? '📌 ' : ''}<span class="u">@${esc(t.profiles?.username || 'anonymous')}</span> · ${timeAgo(t.created_at)}</div>
@@ -819,6 +830,7 @@ async function loadThreads() {
       <div class="card-actions">
         <button class="t-toggle">💬 Replies</button>
         <button class="t-report">Report</button>
+        ${t.author && t.author !== meId ? `<button class="m-block" data-author="${t.author}" data-uname="${esc(t.profiles?.username || '')}">Block</button>` : ''}
       </div>
       <div class="comments">
         <div class="t-list"><span class="hint">Loading...</span></div>
@@ -857,12 +869,15 @@ async function loadThreads() {
 async function loadReplies(id, card) {
   const { data } = await sb
     .from('thread_replies')
-    .select('body,created_at,profiles(username)')
+    .select('id,author,body,created_at,profiles(username)')
     .eq('thread_id', id)
     .order('created_at');
   const list = card.querySelector('.t-list');
-  list.innerHTML = (data || []).length
-    ? data.map((r) => `<div class="comment"><span class="u">@${esc(r.profiles?.username || 'anonymous')}</span>${esc(r.body)}</div>`).join('')
+  const blocked = await blockedIds(sb);
+  const rows = (data || []).filter((r) => !blocked.has(r.author));
+  const meId = session?.user?.id;
+  list.innerHTML = rows.length
+    ? rows.map((r) => `<div class="comment">${r.author !== meId ? modLinks('reply', r.id, r.author, r.profiles?.username || '') : ''}<span class="u">@${esc(r.profiles?.username || 'anonymous')}</span>${esc(r.body)}</div>`).join('')
     : `<span class="hint">No replies yet.</span>`;
 }
 
@@ -948,8 +963,10 @@ async function loadFilms() {
     .limit(50);
   const box = $('films');
   if (error) { box.innerHTML = `<div class="empty">Signal lost. Refresh.</div>`; return; }
-  if (!data.length) { box.innerHTML = `<div class="empty">The shelf is waiting for its first film. Filmmakers: that could be yours.</div>`; return; }
-  box.innerHTML = data.map((f) => `
+  const blockedF = await blockedIds(sb);
+  const films = data.filter((f) => !blockedF.has(f.submitter));
+  if (!films.length) { box.innerHTML = `<div class="empty">The shelf is waiting for its first film. Filmmakers: that could be yours.</div>`; return; }
+  box.innerHTML = films.map((f) => `
     <article class="card">
       ${f.poster_url ? `<img class="photo poster" src="${esc(f.poster_url)}" alt="${esc(f.title)} poster" loading="lazy">` : ''}
       <div class="pad">
@@ -1151,7 +1168,44 @@ async function loadMe() {
   $('myThreads').innerHTML = (myT || []).length
     ? myT.map((t) => `<div class="card"><div class="pad"><div class="post-head">${timeAgo(t.created_at)} · <span class="pill">${t.status.toUpperCase()}</span></div><h3>${esc(t.title)}</h3></div></div>`).join('')
     : `<div class="empty">No threads started yet.</div>`;
+  loadMyBlocked();
 }
+
+/* ---------- blocking (sightings, comments, board, replies; the Basement and other pages use blocks.js too) ---------- */
+async function loadMyBlocked() {
+  const box = $('myBlocked');
+  if (!box || !session) return;
+  $('meBlockedWrap')?.classList.remove('hidden');
+  const list = await blockedList(sb);
+  box.innerHTML = list.length
+    ? list.map((b) => `<div class="card"><div class="pad" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="u">@${esc(b.username || '?')}</span><button class="btn ghost m-unblock" data-user="${b.user_id}" data-uname="${esc(b.username || '')}" style="font-size:12px;padding:4px 12px">Unblock</button></div></div>`).join('')
+    : `<div class="empty">Nobody blocked. To block someone, tap Block on anything they posted.</div>`;
+}
+document.addEventListener('click', async (e) => {
+  const blk = e.target.closest('.m-block');
+  if (blk) {
+    if (!session) return joinPrompt('report');
+    if (!(await blockMember(sb, blk.dataset.author, blk.dataset.uname))) return;
+    toast('Blocked. You will not see @' + (blk.dataset.uname || 'them') + ' again.');
+    loadFeed(); loadThreads(); loadFilms(); loadMyBlocked();
+    return;
+  }
+  const un = e.target.closest('.m-unblock');
+  if (un) {
+    if (!(await unblockMember(sb, un.dataset.user))) return;
+    toast('Unblocked @' + (un.dataset.uname || 'them') + '.');
+    loadFeed(); loadThreads(); loadFilms(); loadMyBlocked();
+    return;
+  }
+  const rp = e.target.closest('.m-report');
+  if (rp) {
+    if (!session) return joinPrompt('report');
+    const reason = prompt('What is wrong with this ' + (rp.dataset.kind === 'reply' ? 'reply' : 'comment') + '?');
+    if (reason === null) return;
+    const { error } = await sb.from('reports').insert({ target_type: rp.dataset.kind, target_id: Number(rp.dataset.id), reporter: session.user.id, reason });
+    toast(error ? error.message : 'Reported. Thank you for keeping the walls.');
+  }
+});
 
 /* ---------- boot ---------- */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

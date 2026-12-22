@@ -365,6 +365,11 @@
       <p class="hint" style="margin:0 0 8px">A ping when someone comments on your sighting, replies to your thread, writes you a letter, or a new Séance goes up. Letters never show their text in the alert.</p>
       <div class="actions"><button class="btn" id="meAlertsBtn">Turn on alerts</button><span class="hint" id="meAlertsHint"></span></div>
     </div>
+    <div id="meBlockedWrap" class="hidden" style="margin-top:22px">
+      <div class="section-note">Blocked members</div>
+      <p class="hint" style="margin:0 0 8px">You do not see their posts, comments or chat, and they cannot write to you. They are not told.</p>
+      <div id="myBlocked"><div class="empty">Nobody blocked.</div></div>
+    </div>
     <div id="meDeleteWrap" class="hidden" style="margin-top:28px;border-top:1px dashed var(--line);padding-top:12px">
       <button class="btn ghost" id="delAcctOpen" style="font-size:12px;padding:4px 12px">Delete my account</button>
       <div id="delAcctBox" class="composer hidden" style="margin-top:10px">
@@ -438,7 +443,7 @@
   <div class="actions" style="margin-top:8px"><span class="hint"><span id="authFixClose" style="color:var(--red);cursor:pointer">Close</span> · Still stuck? <a href="mailto:hello@horrormeet.com">Email the house</a> and he'll let you in by hand.</span></div>
 </div>
 <div class="toast" id="toast"></div>
-<script type="module" src="app.js?v=40"></script>
+<script type="module" src="app.js?v=41"></script>
 <script defer src="nav.js?v=13"></script>
 <script type="module" src="live.js?v=9"></script>
 </body>

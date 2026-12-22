@@ -240,7 +240,8 @@ async function loadReports() {
       <p class="body-text">${esc(r.reason || 'no reason given')}</p>
       ${r.target_type === 'dm_thread'
         ? `<div class="admin-row"><button class="btn readDm">Read the conversation</button></div><div class="dmView"></div>`
-        : `<div class="admin-row"><button class="btn danger pull">Pull content</button></div>`}
+        : r.target_type === 'member' ? `<div class="hint">A member blocked another member. Look at the blocked member's posts if this repeats.</div>`
+        : `<div class="admin-row"><button class="btn danger pull">${r.target_type === 'chat' ? 'Delete the chat message' : 'Pull content'}</button></div>`}
     </div></div>`).join('') : `<div class="empty">No reports. Suspiciously quiet.</div>`;
   $('reports').querySelectorAll('.card').forEach((c, i) => {
     const rd = c.querySelector('.readDm');
@@ -262,7 +263,9 @@ async function loadReports() {
     const pl = c.querySelector('.pull');
     if (pl) pl.onclick = async () => {
       const r = data[i];
+      if (r.target_type === 'chat') { await sb.from('chat_messages').delete().eq('id', r.target_id); toast('Chat message deleted.'); loadReports(); return; }
       const table = { sighting: 'sightings', comment: 'comments', thread: 'threads', reply: 'thread_replies' }[r.target_type];
+      if (!table) return toast('Nothing to pull for this one.');
       await sb.from(table).update({ status: 'removed' }).eq('id', r.target_id);
       toast('Content pulled.');
       loadReports(); loadPending(); loadModThreads();

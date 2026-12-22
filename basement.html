@@ -72,6 +72,7 @@
 <div class="toast" id="toast"></div>
 <script type="module">
 import { sb, toast } from './app-core.js';
+import { blockedIds, blockMember, modLinks } from './blocks.js?v=1';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; };
 
@@ -94,12 +95,27 @@ async function nameOf(id) {
 }
 
 const box = $('chatBox');
+const blocked = await blockedIds(sb);
+const meId = session?.user?.id || null;
 function render(m, name) {
+  if (blocked.has(m.author)) return;
   const el = document.createElement('div');
-  el.className = 'msg'; el.dataset.id = m.id;
+  el.className = 'msg'; el.dataset.id = m.id; el.dataset.author = m.author;
   const when = new Date(m.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   el.innerHTML = `<span class="u">@${esc(name)}</span> ${esc(m.body)}<span class="t">${when}</span>` +
-    (isAdmin ? `<span class="zap" title="remove">✕</span>` : '');
+    (isAdmin ? `<span class="zap" title="remove">✕</span>` : '') +
+    (session && m.author !== meId ? modLinks('chat', m.id, m.author, name) : '');
+  el.querySelector('.m-block')?.addEventListener('click', async () => {
+    if (!(await blockMember(sb, m.author, name))) return;
+    box.querySelectorAll('.msg').forEach((x) => { if (x.dataset.author === m.author) x.remove(); });
+    toast('Blocked. You will not see @' + name + ' again.');
+  });
+  el.querySelector('.m-report')?.addEventListener('click', async () => {
+    const reason = prompt('What is wrong with this message?');
+    if (reason === null) return;
+    const { error } = await sb.from('reports').insert({ target_type: 'chat', target_id: Number(m.id), reporter: meId, reason: (reason ? reason + ' ' : '') + '[@' + name + ': ' + String(m.body || '').slice(0, 200) + ']' });
+    toast(error ? error.message : 'Reported. The mods will look.');
+  });
   el.querySelector('.zap')?.addEventListener('click', async () => {
     await sb.from('chat_messages').delete().eq('id', m.id); el.remove();
   });

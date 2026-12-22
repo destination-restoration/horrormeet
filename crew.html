@@ -87,6 +87,7 @@
 <div class="toast" id="toast"></div>
 <script type="module">
 import { sb, toast } from './app-core.js';
+import { blockedIds } from './blocks.js?v=1';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; };
 const { data: { session } } = await sb.auth.getSession();
@@ -109,8 +110,10 @@ $('hBtn')?.addEventListener('click', async () => {
 });
 
 async function loadCrew() {
-  const { data } = await sb.from('profiles').select('username,craft,reel_url').eq('for_hire', true).limit(100);
-  $('crewList').innerHTML = (data||[]).length ? data.map(c => `
+  const { data } = await sb.from('profiles').select('id,username,craft,reel_url').eq('for_hire', true).limit(100);
+  const blocked = await blockedIds(sb);
+  const rows = (data||[]).filter(c => !blocked.has(c.id));
+  $('crewList').innerHTML = rows.length ? rows.map(c => `
     <div class="card who"><div class="pad">
       <h3>@${esc(c.username || '?')}</h3><div class="craft">${esc(c.craft || 'available')}</div>
       ${c.reel_url ? `<div class="hint" style="margin-top:6px"><a href="${esc(c.reel_url)}" target="_blank" rel="noopener">reel / portfolio</a></div>` : ''}
@@ -131,8 +134,10 @@ $('cBtn')?.addEventListener('click', async () => {
 });
 
 async function loadCalls() {
-  const { data } = await sb.from('casting_calls').select('production,roles_sought,compensation,location,dates,details,status,profiles!poster(username)').in('status',['active','filled']).order('created_at',{ascending:false}).limit(40);
-  $('calls').innerHTML = (data||[]).length ? data.map(c => `
+  const { data } = await sb.from('casting_calls').select('poster,production,roles_sought,compensation,location,dates,details,status,profiles!poster(username)').in('status',['active','filled']).order('created_at',{ascending:false}).limit(40);
+  const blockedC = await blockedIds(sb);
+  const calls = (data||[]).filter(c => !blockedC.has(c.poster));
+  $('calls').innerHTML = calls.length ? calls.map(c => `
     <div class="card call"><div class="pad">
       <div class="prod">${esc(c.production)} ${c.status==='filled'?'<span class="craft">· FILLED</span>':''}</div>
       <div class="meta"><b>Seeking:</b> ${esc(c.roles_sought)}</div>

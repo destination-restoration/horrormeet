@@ -73,6 +73,7 @@
 <div class="toast" id="toast"></div>
 <script type="module">
 import { sb, toast } from './app-core.js';
+import { blockedIds } from './blocks.js?v=1';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; };
 const { data: { session } } = await sb.auth.getSession();
@@ -90,8 +91,10 @@ $('aBtn')?.addEventListener('click', async () => {
 });
 
 async function load() {
-  const { data } = await sb.from('morgue_articles').select('title,category,body,created_at,profiles!author(username)').eq('status','active').order('created_at',{ascending:false}).limit(50);
-  $('articles').innerHTML = (data||[]).length ? data.map(a => `
+  const { data } = await sb.from('morgue_articles').select('author,title,category,body,created_at,profiles!author(username)').eq('status','active').order('created_at',{ascending:false}).limit(50);
+  const blocked = await blockedIds(sb);
+  const rows = (data||[]).filter(a => !blocked.has(a.author));
+  $('articles').innerHTML = rows.length ? rows.map(a => `
     <div class="card art"><div class="pad">
       <div class="cat">${esc(a.category)}</div><h3>${esc(a.title)}</h3>
       <p class="body-text" style="white-space:pre-wrap">${esc(a.body)}</p>

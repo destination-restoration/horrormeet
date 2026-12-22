@@ -97,6 +97,7 @@
 <div class="toast" id="toast"></div>
 <script type="module">
 import { sb, toast } from './app-core.js';
+import { blockedIds } from './blocks.js?v=1';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; };
 
@@ -150,7 +151,9 @@ async function load() {
   const mine = session ? (await sb.from('listings').select('id,title,status').eq('seller', session.user.id).eq('status', 'pending')).data : [];
   let html = '';
   if (mine?.length) html += mine.map((m) => `<div class="card"><div class="pad" style="padding:10px 14px"><span class="hint">⏳ pending review: ${esc(m.title)}</span></div></div>`).join('');
-  html += (data || []).length ? data.map((l) => `
+  const blocked = await blockedIds(sb);
+  const rows = (data || []).filter((l) => !blocked.has(l.seller));
+  html += rows.length ? rows.map((l) => `
     <div class="card ${l.status === 'sold' ? 'sold' : ''}"><div class="pad">
       <div class="post-head"><span class="u">@${esc(l.profiles?.username || '?')}</span> · <span class="cat">${esc(l.category)}</span>${l.city ? ' · ' + esc(l.city) : ''}</div>
       <h3>${esc(l.title)} ${l.status === 'sold' ? '<span class="cat">· SOLD</span>' : ''}</h3>
