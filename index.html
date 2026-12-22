@@ -65,9 +65,11 @@
   .addmode #mapEl{cursor:crosshair;outline:2px dashed #b3121b}
   /* home screen: BLACKOUT (12/21/26). The newest sitting fills the first screen like a poster. */
   h1.brandline{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .bo-hero{display:block;position:relative;margin:0 -16px;height:min(72vh,560px);min-height:430px;background:#111 center/cover no-repeat;color:#f5f5f5;font-weight:400}
-  .bo-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2) 0,rgba(0,0,0,0) 28%,rgba(0,0,0,.88) 74%,#000 100%)}
-  .bo-hero .in{position:absolute;left:20px;right:20px;bottom:22px;z-index:2}
+  /* 12/22/26: the thumbnail shows WHOLE at 16:9 (no crop, its words stay readable); the text sits under it */
+  .bo-hero{display:block;position:relative;margin:0 -16px;background:#000;color:#f5f5f5;font-weight:400}
+  .bo-hero .bo-img{position:relative;display:block;width:100%;aspect-ratio:16/9;background:#111 center/cover no-repeat}
+  .bo-hero .bo-img::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,rgba(0,0,0,0) 0,#000 100%)}
+  .bo-hero .in{position:relative;z-index:2;padding:10px 20px 22px}
   .bo-lab{font:700 11px/1.3 var(--ui);letter-spacing:.22em;text-transform:uppercase;color:var(--red)}
   .bo-hero h2{font-family:var(--display);font-weight:400;font-size:clamp(40px,12vw,58px);line-height:.98;text-transform:uppercase;margin:10px 0 12px;letter-spacing:.005em}
   .bo-hero p{color:#b8b8b8;font-size:15px;line-height:1.45;margin:0 0 18px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -193,7 +195,7 @@
   <h1 class="brandline">Horror Meet <span>the home of The S&eacute;ance: true scary stories told at the table, free horror films, and a map of real horror.</span></h1>
 
     <!-- BLACKOUT (12/21/26): the newest sitting (or the next premiere) is the whole first screen -->
-    <a class="bo-hero" id="homeSeance" href="seance.html"><span id="hsImg" style="position:absolute;inset:0;background:center/cover no-repeat"></span><div class="in">
+    <a class="bo-hero" id="homeSeance" href="seance.html"><span id="hsImg" class="bo-img"></span><div class="in">
       <div class="bo-lab" id="hsKick">The S&eacute;ance &middot; the latest sitting</div>
       <h2 id="hsTitle">The S&eacute;ance</h2>
       <p id="hsSum">Horror people sit down at the table in Laurel Canyon and tell the true story they do not tell anywhere else.</p>
