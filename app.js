@@ -1326,7 +1326,10 @@ function openPlayer(src, card, orig) {
   wrap.innerHTML = `<div style="position:relative;width:100%;${tall ? 'max-width:420px;margin:0 auto;aspect-ratio:9/16' : 'aspect-ratio:16/9'};background:#000">`
     + `<iframe src="${esc(src)}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`
     + `<div style="padding:8px 14px 0;text-align:right"><a class="hint" style="color:var(--faint);text-decoration:underline" href="${esc(orig || src)}" target="_blank" rel="noopener">${inApp ? 'Open in the ' + site + ' app' : 'Watch on ' + site} \u2197</a></div>`;
-  wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  /* the sticky header covers the top of the page, so land the player below it */
+  const hdr = document.querySelector('header.app');
+  const top = wrap.getBoundingClientRect().top + window.scrollY - ((hdr ? hdr.getBoundingClientRect().bottom : 0) + 12);
+  window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('.watchBtn, .trailerBtn');
