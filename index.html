@@ -281,10 +281,12 @@
 
   <!-- FILMS TAB -->
   <section id="tab-films" class="hidden">
-    <div class="composer">
+    <div class="section-note">The film shelf</div>
+    <div id="films"><div class="empty">Loading...</div></div>
+    <div class="composer" style="margin-top:22px">
       <h3>Submit your film</h3>
       <div id="filmAuthed" class="hidden">
-        <p class="hint" style="margin:0 0 10px">Directors, producers, actors: put your horror film where horror fans actually are. Link to wherever it streams. Every submission is reviewed by a human before it appears. Tap any pin for the address, directions, and what the place is worth. <span style="color:#2ecc71">Green pins are on the market right now.</span> Private homes: look from the sidewalk, never knock.</p>
+        <p class="hint" style="margin:0 0 10px">Directors, producers, actors: put your horror film where horror fans actually are. Link to wherever it streams. Every submission is reviewed by a human before it appears.</p>
         <div class="row"><input id="fTitle" maxlength="160" placeholder="Film title"></div>
         <div class="row" style="display:flex;gap:8px"><input id="fYear" inputmode="numeric" maxlength="4" placeholder="Year" style="max-width:110px"><input id="fRuntime" inputmode="numeric" maxlength="3" placeholder="Minutes" style="max-width:120px"><input id="fSubgenre" maxlength="60" placeholder="Subgenre (slasher, found footage...)"></div>
         <div class="row"><input id="fRoles" maxlength="120" placeholder="Your role(s): director, producer, actor..."></div>
@@ -304,8 +306,6 @@
       </div>
       <div id="filmAnon"><p class="hint" style="margin:0"><a href="join.html?ref=gate-film">Join free</a> or <a href="signin.html">sign in</a> to put your film on the shelf. It costs nothing.</p></div>
     </div>
-    <div class="section-note">The film shelf</div>
-    <div id="films"><div class="empty">Loading...</div></div>
     <p class="hint" style="margin-top:14px">🏆 Films on the shelf are eligible for the annual <a href="awards.html"><b>HorrorMeet Awards</b></a>. Touring your film? See <a href="festivals.html"><b>The Circuit</b></a>: our ranked guide to every horror festival worth your submission fee. And when you need the classics: <a href="vault.html"><b>The Vault</b></a> streams the public-domain masters free.</p>
   </section>
 
