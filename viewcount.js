@@ -13,6 +13,7 @@ const counted = (id) => { try { return sessionStorage.getItem('hm_sv_' + id) ===
 const mark = (id) => { try { sessionStorage.setItem('hm_sv_' + id, '1'); } catch (_) {} };
 
 const totals = new Map();
+const players = new Map();
 function paint(id) {
   const n = totals.get(id) || 0;
   document.querySelectorAll(`[data-seance-count="${id}"]`).forEach((el) => {
@@ -39,8 +40,22 @@ export async function initSeanceCounters(root = document) {
   for (const r of data || []) totals.set(r.id, (r.plays || 0) + (r.yt_clicks || 0));
   ids.forEach(paint);
 
+  /* inside the iPhone/Android app the button plays the video right here instead of leaving for YouTube */
+  const inApp = !!window.Capacitor || (() => { try { return sessionStorage.getItem('hm_native') === '1'; } catch (_) { return false; } })();
   root.querySelectorAll('[data-seance-yt]').forEach((a) => {
-    a.addEventListener('click', () => count(Number(a.dataset.seanceYt), 'youtube'));
+    if (inApp) a.textContent = a.textContent.replace(/ on YouTube$/, '');
+    a.addEventListener('click', (e) => {
+      const id = Number(a.dataset.seanceYt);
+      count(id, 'youtube');
+      if (!inApp) return;
+      const f = root.querySelector(`iframe[data-seance="${id}"]`);
+      if (!f) return;
+      e.preventDefault();
+      f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const p = players.get(f.id);
+      if (p && p.playVideo) p.playVideo();
+      else if (!/autoplay=1/.test(f.src)) f.src += (f.src.includes('?') ? '&' : '?') + 'autoplay=1';
+    });
   });
 
   const frames = [...root.querySelectorAll('iframe[data-seance]')];
@@ -48,12 +63,12 @@ export async function initSeanceCounters(root = document) {
   frames.forEach((f, i) => {
     if (!f.id) f.id = 'hm-yt-' + f.dataset.seance + '-' + i;
     if (!/enablejsapi=1/.test(f.src)) {
-      f.src += (f.src.includes('?') ? '&' : '?') + 'enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+      f.src += (f.src.includes('?') ? '&' : '?') + 'enablejsapi=1&playsinline=1&origin=' + encodeURIComponent(location.origin);
     }
   });
   const hook = () => frames.forEach((f) => {
     // eslint-disable-next-line no-undef
-    new YT.Player(f.id, { events: { onStateChange: (e) => { if (e.data === 1) count(Number(f.dataset.seance), 'play'); } } });
+    players.set(f.id, new YT.Player(f.id, { events: { onStateChange: (e) => { if (e.data === 1) count(Number(f.dataset.seance), 'play'); } } }));
   });
   if (window.YT && window.YT.Player) { hook(); return; }
   const prev = window.onYouTubeIframeAPIReady;

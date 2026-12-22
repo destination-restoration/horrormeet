@@ -140,7 +140,7 @@
 </main>
 <script type="module">
 import { sb } from './app-core.js';
-import { initSeanceCounters } from './viewcount.js';
+import { initSeanceCounters } from './viewcount.js?v=2';
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
