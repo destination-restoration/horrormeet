@@ -967,7 +967,7 @@ async function loadFilms() {
       })()}</div>
         <div class="admin-row">
           <a class="btn watchBtn" data-film="${f.id}" href="${esc(f.watch_url)}" target="_blank" rel="noopener">▶ Watch</a>
-          ${f.trailer_url ? `<a class="btn ghost" href="${esc(f.trailer_url)}" target="_blank" rel="noopener">Trailer</a>` : ''}
+          ${f.trailer_url ? `<a class="btn ghost trailerBtn" href="${esc(f.trailer_url)}" target="_blank" rel="noopener">Trailer</a>` : ''}
           ${f.profiles?.dm_open && f.profiles?.username && (!session || session.user.id !== f.submitter) ? `<a class="btn ghost" href="letters.html?to=${encodeURIComponent(f.profiles.username)}">\u2709 Write to the filmmaker</a>` : ''}
           <span class="hint watchcount" style="align-self:center;color:var(--white);font-weight:600">👁 HorrorMeet has sent ${f.watch_clicks || 0} viewer${(f.watch_clicks || 0) === 1 ? '' : 's'}</span>
         </div>
@@ -1281,6 +1281,61 @@ document.addEventListener('click', (e) => {
   const k = 'hm_fs_' + a.dataset.film;
   try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (_) {}
   sb.rpc('count_film_social', { film_id: Number(a.dataset.film) }).then(() => {}, () => {});
+});
+
+/* in-place player (12/22/26): a Shelf film or trailer plays right in its card through
+   the filmmaker's own YouTube / Vimeo / Instagram player, so the view still counts for them
+   there and nobody leaves the app. Sites that cannot be embedded (Tubi, Fawesome...) open in
+   the in-app browser inside the iPhone app, and a new tab on the website. */
+function embedUrl(raw) {
+  let u; try { u = new URL(raw); } catch (_) { return null; }
+  const h = u.hostname.replace(/^www\.|^m\./, '');
+  const secs = (t) => { if (!t) return 0; const m = String(t).match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; };
+  let yt = null;
+  if (h === 'youtu.be') yt = u.pathname.slice(1).split('/')[0];
+  else if (h === 'youtube.com' || h === 'youtube-nocookie.com') {
+    yt = u.searchParams.get('v') || (u.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{6,})/) || [])[1] || null;
+  }
+  if (yt && /^[\w-]{6,}$/.test(yt)) {
+    const st = secs(u.searchParams.get('t') || u.searchParams.get('start'));
+    return `https://www.youtube.com/embed/${yt}?autoplay=1&playsinline=1&rel=0${st ? '&start=' + st : ''}`;
+  }
+  if (h === 'vimeo.com' || h === 'player.vimeo.com') {
+    const id = (u.pathname.match(/(\d{5,})/) || [])[1];
+    if (id) return `https://player.vimeo.com/video/${id}?autoplay=1&playsinline=1`;
+  }
+  if (h === 'instagram.com') {
+    const m = u.pathname.match(/^\/(reel|p|tv)\/([\w-]+)/);
+    if (m) return `https://www.instagram.com/${m[1]}/${m[2]}/embed`;
+  }
+  return null;
+}
+function openPlayer(src, card, orig) {
+  /* plays right in the film's card, in place of the poster; no popup */
+  if (!card) return;
+  const tall = /instagram\.com/.test(src);
+  let wrap = card.querySelector('.hm-inplay');
+  if (!wrap) {
+    wrap = document.createElement('div');
+    wrap.className = 'hm-inplay';
+    const poster = card.querySelector('img.poster');
+    if (poster) poster.replaceWith(wrap); else card.prepend(wrap);
+  }
+  let inApp = !!window.Capacitor; try { inApp = inApp || sessionStorage.getItem('hm_native') === '1'; } catch (_) {}
+  const site = /vimeo\.com/.test(src) ? 'Vimeo' : tall ? 'Instagram' : 'YouTube';
+  wrap.innerHTML = `<div style="position:relative;width:100%;${tall ? 'max-width:420px;margin:0 auto;aspect-ratio:9/16' : 'aspect-ratio:16/9'};background:#000">`
+    + `<iframe src="${esc(src)}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`
+    + `<div style="padding:8px 14px 0;text-align:right"><a class="hint" style="color:var(--faint);text-decoration:underline" href="${esc(orig || src)}" target="_blank" rel="noopener">${inApp ? 'Open in the ' + site + ' app' : 'Watch on ' + site} \u2197</a></div>`;
+  wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.watchBtn, .trailerBtn');
+  if (!b) return;
+  const href = b.getAttribute('href') || '';
+  const src = embedUrl(href);
+  if (src) { e.preventDefault(); openPlayer(src, b.closest('article'), href); return; }
+  const br = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
+  if (br && /^https?:/.test(href)) { e.preventDefault(); br.open({ url: href, presentationStyle: 'popover' }); }
 });
 
 /* watch-click counter: every WATCH press is counted and shown on the card */
