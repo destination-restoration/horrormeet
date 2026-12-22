@@ -32,15 +32,15 @@ const ACTIONS = {
 
 const css = `
 #hmGate{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
-#hmGate .box{background:var(--panel,#141418);border:2px solid var(--red,#b3121b);max-width:420px;width:100%;padding:22px 20px 18px;position:relative;box-shadow:0 0 40px rgba(179,18,27,.35)}
-#hmGate h3{font-family:'Rye',Georgia,serif;color:var(--white,#fff);font-size:20px;margin:0 0 8px;line-height:1.3}
+#hmGate .box{background:var(--panel,#141418);border:2px solid var(--red,#ff1f2d);max-width:420px;width:100%;padding:22px 20px 18px;position:relative;box-shadow:0 0 40px rgba(179,18,27,.35)}
+#hmGate h3{font-family:Inter,-apple-system,sans-serif;color:var(--white,#fff);font-size:20px;margin:0 0 8px;line-height:1.3}
 #hmGate p{color:var(--dim,#bbb);font-size:14.5px;line-height:1.5;margin:0 0 16px}
 #hmGate .row{display:flex;gap:10px;flex-wrap:wrap}
 #hmGate .x{position:absolute;top:6px;right:10px;background:none;border:0;color:var(--faint,#888);font-size:22px;cursor:pointer}
 #hmNudge{position:fixed;left:50%;bottom:14px;transform:translate(-50%,140%);z-index:8000;width:calc(100% - 24px);max-width:520px;
-  background:var(--panel,#141418);border:2px solid var(--red,#b3121b);padding:14px 16px;transition:transform .45s ease;box-shadow:0 0 30px rgba(0,0,0,.6)}
+  background:var(--panel,#141418);border:2px solid var(--red,#ff1f2d);padding:14px 16px;transition:transform .45s ease;box-shadow:0 0 30px rgba(0,0,0,.6)}
 #hmNudge.on{transform:translate(-50%,0)}
-#hmNudge b{color:var(--white,#fff);font-family:'Rye',Georgia,serif;font-size:16px}
+#hmNudge b{color:var(--white,#fff);font-family:Inter,-apple-system,sans-serif;font-size:16px}
 #hmNudge p{color:var(--dim,#bbb);font-size:13.5px;margin:6px 0 12px;line-height:1.45}
 #hmNudge .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #hmNudge .later{background:none;border:0;color:var(--faint,#888);font-size:13px;cursor:pointer;text-decoration:underline}

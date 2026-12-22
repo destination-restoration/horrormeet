@@ -170,7 +170,7 @@ let map = null, mapCluster = null, mapCat = 'all', addMode = false, pendingPin =
 let mapIndex = null, mapMarkers = new Map(), spotCache = new Map();
 let mapQ = '';
 
-const PIN_COLORS = { film: '#b3121b', real: '#e8d9a0', sale: '#2ecc71' };
+const PIN_COLORS = { film: '#ff1f2d', real: '#e8d9a0', sale: '#2ecc71' };
 function pinStyle(s) {
   const sale = !!s.for_sale;
   const c = sale ? PIN_COLORS.sale : (s.category === 'film' ? PIN_COLORS.film : PIN_COLORS.real);
@@ -222,6 +222,15 @@ async function loadMap() {
   drawPins();
   /* deep link from a static atlas page: index.html?spot=123#map opens that pin */
   const want = Number(new URLSearchParams(location.search).get('spot'));
+  /* otherwise the Atlas opens on YOU (12/21/26, Landon): centered on where you stand,
+     with the closest horror listed by distance. The last known spot loads instantly,
+     then a fresh fix replaces it. If location is off, the map stays on the US. */
+  if (!want && !mapLocatedOnce) {
+    mapLocatedOnce = true;
+    const last = lastKnownMe();
+    if (last) showMe(last, false);
+    locateMe(!last);
+  } else if (me) renderNear();
   if (want) {
     const s = mapIndex.find((r) => r.id === want);
     /* pins are added to the cluster in chunks, so wait until this one is actually in it */
@@ -238,6 +247,81 @@ async function loadMap() {
     history.replaceState(null, '', location.pathname + '#map');
   }
 }
+
+/* ---- where you are (12/21/26) ---- */
+let me = null, meMarker = null, mapLocatedOnce = false;
+function lastKnownMe() {
+  try { const v = JSON.parse(localStorage.getItem('hm_me') || 'null'); return v && v.lat ? v : null; } catch (_) { return null; }
+}
+function milesBetween(a, b) {
+  const R = 3958.8, rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function fmtMiles(mi) {
+  if (mi < 0.2) return 'right here';
+  if (mi < 10) return mi.toFixed(1) + ' mi';
+  return Math.round(mi).toLocaleString('en-US') + ' mi';
+}
+function showMe(pos, fly) {
+  me = { lat: pos.lat, lng: pos.lng };
+  if (!map) return;
+  const icon = L.divIcon({ className: '', html: '<div class="hm-me" title="You are here"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
+  if (meMarker) meMarker.setLatLng([me.lat, me.lng]);
+  else meMarker = L.marker([me.lat, me.lng], { icon, zIndexOffset: 1000, interactive: false }).addTo(map);
+  /* zoom so the nearest few pins are on screen too, not just your street */
+  const near = (mapIndex || []).map((r) => milesBetween(me, r)).sort((x, y) => x - y);
+  const reach = near[9] || 30;
+  const z = reach < 3 ? 13 : reach < 8 ? 12 : reach < 20 ? 11 : reach < 45 ? 10 : reach < 90 ? 9 : reach < 200 ? 8 : 7;
+  if (fly && map.flyTo) map.flyTo([me.lat, me.lng], z, { duration: 0.8 }); else map.setView([me.lat, me.lng], z);
+  renderNear();
+}
+function locateMe(loud) {
+  if (!navigator.geolocation) { if (loud) toast('This browser cannot share a location.'); return; }
+  const btn = $('mapMeBtn');
+  if (btn && loud) btn.textContent = 'Finding you...';
+  navigator.geolocation.getCurrentPosition((p) => {
+    const pos = { lat: p.coords.latitude, lng: p.coords.longitude };
+    try { localStorage.setItem('hm_me', JSON.stringify({ lat: +pos.lat.toFixed(3), lng: +pos.lng.toFixed(3) })); } catch (_) {}
+    if (btn) btn.textContent = '\u25CE Near me';
+    showMe(pos, true);
+  }, () => {
+    if (btn) btn.textContent = '\u25CE Near me';
+    if (loud) {
+      const sum = $('nearSum');
+      if (sum) sum.innerHTML = 'Turn on location for Horror Meet to see how far you are from each place. Until then, here is the whole map.';
+    }
+  }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 10 * 60e3 });
+}
+function renderNear() {
+  const box = $('mapNear'), sum = $('nearSum');
+  if (!box || !me || !mapIndex) return;
+  const active = FILTERS.find((f) => f.key === mapCat) || FILTERS[0];
+  const rows = mapIndex.filter((s) => active.test(s) && mapMatches(s))
+    .map((s) => ({ s, d: milesBetween(me, s) })).sort((x, y) => x.d - y.d);
+  const within = (mi) => rows.filter((r) => r.d <= mi).length;
+  const n25 = within(25), n100 = within(100);
+  if (sum) sum.innerHTML = n25
+    ? `<b>${n25.toLocaleString('en-US')}</b> within 25 miles of you \u00b7 <b>${n100.toLocaleString('en-US')}</b> within 100`
+    : (n100 ? `<b>${n100.toLocaleString('en-US')}</b> within 100 miles of you. The closest:` : 'Nothing within 100 miles yet. The closest to you:');
+  const tag = (s) => s.for_sale ? 'For sale' : s.kind === 'haunted' ? 'Haunt' : s.kind === 'prison' ? 'Prison' : s.kind === 'ghost town' ? 'Ghost town' : s.category === 'film' ? 'Film' : 'Real';
+  box.innerHTML = rows.slice(0, 10).map(({ s, d }) =>
+    `<a data-near="${s.id}"><div><b>${esc(s.title)}</b><span>${esc(tag(s))}</span></div><i>${fmtMiles(d)}</i></a>`).join('');
+}
+$('mapNear')?.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-near]');
+  if (!a || !mapIndex) return;
+  const s = mapIndex.find((r) => r.id === Number(a.dataset.near));
+  if (s) { $('mapEl').scrollIntoView({ behavior: 'smooth', block: 'center' }); flyToSpot(s); }
+});
+$('mapMeBtn')?.addEventListener('click', () => locateMe(true));
+$('mapNvBtn')?.addEventListener('click', () => {
+  const on = $('mapEl').classList.toggle('nv');
+  $('mapNvBtn').textContent = on ? 'Night vision: on' : 'Night vision';
+  try { localStorage.setItem('hm_nv', on ? '1' : ''); } catch (_) {}
+});
+try { if (localStorage.getItem('hm_nv')) { $('mapEl')?.classList.add('nv'); if ($('mapNvBtn')) $('mapNvBtn').textContent = 'Night vision: on'; } } catch (_) {}
 
 const FILTERS = [
   { key: 'all',        label: 'All',         test: () => true },
@@ -287,6 +371,7 @@ function drawPins() {
     + (mapQ ? ' for "' + mapQ + '"' : '');
   renderMapHits(rows);
   if (mapQ && rows.length) fitTo(rows);
+  if (me) renderNear();
 }
 
 /* a short jump list under the search box, so a name takes you straight there */
@@ -362,6 +447,7 @@ async function fillPopup(marker, id) {
     `<b>${esc(s.title)}</b><br>${esc(s.description || '')}` +
     valueLine + histLine +
     `<div class="addr">📍 ${s.address ? esc(s.address) : `${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}`}</div>` +
+    (me ? `<div class="dist">${fmtMiles(milesBetween(me, s))} from you</div>` : '') +
     `<div class="maplinks">` +
       `<a href="${mapsUrl('apple', s)}" target="_blank" rel="noopener">Apple Maps</a>` +
       `<a href="${mapsUrl('google', s)}" target="_blank" rel="noopener">Google Maps</a>` +
@@ -408,12 +494,12 @@ $('mapAddBtn')?.addEventListener('click', () => {
   if (!session) return joinPrompt('pin');
   addMode = !addMode;
   document.body.classList.toggle('addmode', addMode);
-  $('mapAddBtn').textContent = addMode ? 'Click the map to drop your pin...' : '+ Add a location';
+  $('mapAddBtn').textContent = addMode ? 'Tap the map to drop your pin' : '+ Add';
   if (!addMode) { $('spotForm').classList.add('hidden'); pendingPin?.remove(); pendingPin = null; }
 });
 $('spotCancel')?.addEventListener('click', () => {
   addMode = false; document.body.classList.remove('addmode');
-  $('mapAddBtn').textContent = '+ Add a location';
+  $('mapAddBtn').textContent = '+ Add';
   $('spotForm').classList.add('hidden'); pendingPin?.remove(); pendingPin = null;
 });
 $('spotSubmit')?.addEventListener('click', async () => {
@@ -1136,22 +1222,38 @@ loadAlmanac();
     probe.src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
     if (upcoming) {
       const when = new Date(r.premiere_at).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' });
-      $('hsKick').textContent = at(r) <= now ? '\u{1F56F} The Séance \u00b7 premiering now' : `\u{1F56F} The Séance \u00b7 premieres ${when} PT`;
+      $('hsKick').textContent = at(r) <= now ? 'The Séance \u00b7 premiering now' : `The Séance \u00b7 premieres ${when} PT`;
       $('hsBtn').textContent = at(r) <= now ? '\u25B6 Watch the premiere' : 'See the premiere';
     } else {
-      $('hsKick').textContent = '\u{1F56F} The Séance \u00b7 the latest sitting';
+      const n = rows.filter((x) => at(x) <= at(r)).length;
+      $('hsKick').textContent = 'The Séance \u00b7 Sitting ' + n;
+      $('hsBtn').textContent = '\u25B6 Watch';
     }
     $('hsTitle').textContent = r.guest;
     if (r.summary) $('hsSum').textContent = r.summary;
   }
 
-  /* four posters off the Shelf */
-  const withPoster = (films.data || []).filter((f) => f.poster_url).slice(0, 4);
+  /* more sittings: every other sitting, newest first, as a sideways row */
+  const sb2 = $('homeSits');
+  if (sb2 && r) {
+    const rest = rows.filter((x) => x !== r && at(x) <= now).sort((x, y) => at(y) - at(x));
+    const order = rows.filter((x) => at(x) <= now).sort((x, y) => at(x) - at(y));
+    sb2.innerHTML = rest.map((x) => `<a class="bo-ep" href="seance.html#sit-${x.id}"><div style="background-image:url('https://i.ytimg.com/vi/${encodeURIComponent(x.youtube_id)}/hqdefault.jpg')"></div>`
+      + `<b>${esc(x.guest)}</b><span>Sitting ${order.indexOf(x) + 1}${x.guest_role ? ' \u00b7 ' + esc(x.guest_role) : ''}</span></a>`).join('');
+    if ($('homeSitsN')) $('homeSitsN').textContent = order.length + ' so far';
+  }
+
+  /* posters off the Shelf, numbered */
+  const withPoster = (films.data || []).filter((f) => f.poster_url).slice(0, 10);
   const fb = $('homeFilms');
   if (fb && withPoster.length) {
-    fb.innerHTML = withPoster.map((f) =>
-      `<a href="index.html#films"><img src="${esc(f.poster_url)}" alt="${esc(f.title)} poster" loading="lazy">${esc(f.title)}</a>`).join('');
+    fb.innerHTML = withPoster.map((f, i) =>
+      `<a href="index.html#films"><img src="${esc(f.poster_url)}" alt="${esc(f.title)} poster" loading="lazy"><em>${i + 1}</em>${esc(f.title)}</a>`).join('');
   }
+
+  /* real horror near you: if we already know roughly where you are, the closest three
+     with their distance; otherwise three famous ones and a button that asks */
+  homeNear();
 
   if (spots.count) $('homeSpotsN').textContent = spots.count.toLocaleString('en-US');
   const st = $('homeStats');
@@ -1259,3 +1361,21 @@ $('playSix')?.addEventListener('click', () => {
   const hint = $('sixHint');
   if (hint) { hint.textContent = 'Six. Only six. Notice what your head wants to do next.'; setTimeout(() => { hint.textContent = "That pull you feel is the seventh. Don't."; }, 4200); }
 });
+
+
+/* home: the three closest places to you (12/21/26). Only uses a location you
+   already shared on the Atlas; the home screen itself never asks. */
+async function homeNear() {
+  const box = $('homeNear');
+  const last = lastKnownMe();
+  if (!box || !last) return;
+  const d = 1.6;
+  const { data } = await sb.from('map_spots').select('id,title,category,kind,lat,lng,for_sale')
+    .eq('status', 'approved').gte('lat', last.lat - d).lte('lat', last.lat + d)
+    .gte('lng', last.lng - d * 1.3).lte('lng', last.lng + d * 1.3).limit(800);
+  let rows = (data || []).map((s) => ({ s, mi: milesBetween(last, s) })).sort((x, y) => x.mi - y.mi).slice(0, 3);
+  if (!rows.length) return;
+  const tag = (s) => s.kind === 'haunted' ? 'Haunt' : s.category === 'film' ? 'Film' : 'Real';
+  box.innerHTML = rows.map(({ s, mi }) => `<a href="index.html?spot=${s.id}#map"><div><b>${esc(s.title)}</b><span>${esc(tag(s))}</span></div><i>${fmtMiles(mi)}</i></a>`).join('');
+  const btn = $('homeNearBtn'); if (btn) btn.textContent = 'Open the map near me';
+}

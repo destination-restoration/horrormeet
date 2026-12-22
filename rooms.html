@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Rooms · Horror Meet (HorrorMeet)</title>
 <meta name="theme-color" content="#0b0b0e">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frijole&family=Rye&display=swap">
-<link rel="stylesheet" href="styles.css?v=30">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css?v=31">
 <style>
-  .rx-title{font-family:'Frijole',Impact,fantasy;font-size:30px;color:var(--white);text-shadow:3px 3px 0 var(--red-deep);margin:24px 0 4px;line-height:1.2}
-  .rx-sub{font-family:'Rye',Georgia,serif;color:var(--red);font-size:13px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 16px}
+  .rx-title{font-family:var(--display);font-size:30px;color:var(--white);text-shadow:3px 3px 0 var(--red-deep);margin:24px 0 4px;line-height:1.2}
+  .rx-sub{font-family:var(--ui);color:var(--red);font-size:13px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 16px}
   .room{border:2px solid var(--line);background:var(--panel);padding:14px 16px;margin:10px 0}
   .room h3{margin:0 0 4px;font-size:17px}
   .room p{margin:0;font-size:14px;color:var(--dim)}
-  .room a.enter{display:inline-block;margin-top:8px;background:var(--red);color:#0a0607;font-family:'Rye',Georgia,serif;padding:6px 14px;font-size:12px;letter-spacing:.08em;text-decoration:none}
+  .room a.enter{display:inline-block;margin-top:8px;background:var(--red);color:#0a0607;font-family:var(--ui);padding:6px 14px;font-size:12px;letter-spacing:.08em;text-decoration:none}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -71,7 +71,7 @@ document.getElementById('rooms').innerHTML = (data||[]).length ? data.map(r => `
   <a class="enter" href="index.html#board">Enter the Board and pick your room</a></div>`).join('')
   : `<div class="empty">No rooms open yet.</div>`;
 </script>
-<script defer src="nav.js?v=12"></script>
+<script defer src="nav.js?v=13"></script>
 <script type="module" src="live.js?v=9"></script>
 </body>
 </html>

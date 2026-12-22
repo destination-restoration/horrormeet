@@ -60,26 +60,53 @@
     }
   }
 
-  /* The Séance door: its own button, lit by candles (12/19/26) */
+  /* The Séance door: Blackout (12/21/26) keeps it a plain pill with a live red dot */
   if (!document.getElementById('seanceDoorCss')) {
     var st = document.createElement('style');
     st.id = 'seanceDoorCss';
-    st.textContent =
-      '.tabs .tab.seance-door{border-color:#c8a2ff !important;background:' +
-        'radial-gradient(ellipse at 50% 30%, rgba(255,170,60,.35) 0, rgba(120,40,160,.35) 38%, transparent 70%),' +
-        'repeating-linear-gradient(90deg,#1a0a22 0 10px,#22102c 10px 11px,#1b0b24 11px 20px,#12061a 20px 21px) !important;' +
-        'box-shadow:0 0 14px rgba(170,90,255,.55), inset 0 0 18px rgba(255,150,40,.25) !important;animation:hmSeanceGlow 3.2s ease-in-out infinite}' +
-      '.tabs .tab.seance-door span{border-color:#c8a2ff !important;color:#fff}' +
-      '.tabs .tab.seance-door::before{content:"\\1F56F";border:0 !important;box-shadow:none !important;background:none !important;' +
-        'font-size:22px;line-height:1;text-align:center;top:12% !important;height:auto !important;filter:drop-shadow(0 0 6px rgba(255,170,60,.9));animation:hmFlicker 1.7s steps(2,end) infinite}' +
-      '.tabs .tab.seance-door::after{background:#ffb347 !important;box-shadow:0 0 8px rgba(255,179,71,.95) !important}' +
-      '.tabs .tab.seance-door.active{background:' +
-        'radial-gradient(ellipse at 50% 30%, rgba(255,190,80,.55) 0, rgba(150,60,200,.55) 40%, transparent 72%),' +
-        'repeating-linear-gradient(90deg,#4a1466 0 10px,#561a75 10px 11px,#4b1568 11px 20px,#3a0f52 20px 21px) !important}' +
-      '@keyframes hmSeanceGlow{0%,100%{box-shadow:0 0 10px rgba(170,90,255,.45), inset 0 0 14px rgba(255,150,40,.2)}50%{box-shadow:0 0 20px rgba(190,110,255,.8), inset 0 0 22px rgba(255,160,50,.35)}}' +
-      '@keyframes hmFlicker{0%{opacity:1}50%{opacity:.82}100%{opacity:1}}' +
-      '@media (prefers-reduced-motion: reduce){.tabs .tab.seance-door,.tabs .tab.seance-door::before{animation:none}}';
+    st.textContent = '.tabs .tab.seance-door span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;' +
+      'background:#ff1f2d;margin-right:7px;vertical-align:1px;box-shadow:0 0 8px #ff1f2d}';
     document.head.appendChild(st);
+  }
+
+  /* bottom tab bar on phones (Blackout, 12/21/26). Home, Séance, Films, Atlas, Community. */
+  if (!document.querySelector('.hm-tabbar')) {
+    var I = {
+      home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+      seance: '<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
+      films: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+      atlas: '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+      community: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2.2.6 3.5 2.4 3.5 5.2"/>'
+    };
+    var TABS = [['home', 'Home', 'index.html#home'], ['seance', 'S\u00e9ance', 'seance.html'],
+      ['films', 'Films', 'index.html#films'], ['atlas', 'Atlas', 'index.html#map'], ['community', 'Community', 'index.html#feed']];
+    var bar = document.createElement('nav');
+    bar.className = 'hm-tabbar';
+    bar.setAttribute('aria-label', 'Main');
+    bar.innerHTML = TABS.map(function (t) {
+      return '<a href="' + t[2] + '" data-tab="' + t[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[t[0]] + '</svg>' + t[1] + '</a>';
+    }).join('');
+    document.body.appendChild(bar);
+    document.body.classList.add('has-tabbar');
+    var markTab = function () {
+      var on = catOfCurrent() || (PAGE === 'index.html' ? 'home' : '');
+      bar.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.dataset.tab === on); });
+    };
+    markTab();
+    window.addEventListener('hashchange', markTab);
+    bar.addEventListener('click', function (e) {
+      var a = e.target.closest('a');
+      if (!a) return;
+      var href = a.getAttribute('href');
+      if (href.indexOf('index.html#') === 0 && PAGE === 'index.html') {
+        e.preventDefault();
+        var h = href.slice(href.indexOf('#'));
+        if (location.hash === h) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+        location.hash = h;
+        window.scrollTo(0, 0);
+      }
+    });
   }
   renderDoors();
   renderChips(locked);
@@ -105,7 +132,7 @@
       location.hash = href.slice(href.indexOf('#'));
       return;
     }
-    var fx2 = document.getElementById('doorFx');
+    var fx2 = null;
     if (!fx2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { window.location.href = href; return; }
     fx2.classList.remove('go'); void fx2.offsetWidth; fx2.classList.add('go');
     setTimeout(function () { window.location.href = href; }, 340);
@@ -125,8 +152,8 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.scrollTo(0, 0);
 
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fx = document.getElementById('doorFx');
+  var reduced = true; /* Blackout: no door animation, pages open instantly */
+  var fx = null;
   if (!fx && !reduced) {
     fx = document.createElement('div');
     fx.id = 'doorFx';

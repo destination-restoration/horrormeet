@@ -5,45 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Séance · Horror Meet (HorrorMeet)</title>
 <meta name="theme-color" content="#0b0b0e">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frijole&family=Rye&display=swap">
-<link rel="stylesheet" href="styles.css?v=30">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="styles.css?v=31">
 <style>
-  .sx-title{font-family:'Frijole',Impact,fantasy;font-size:30px;color:var(--white);text-shadow:3px 3px 0 var(--red-deep);margin:24px 0 4px;line-height:1.2}
-  .sx-sub{font-family:'Rye',Georgia,serif;color:var(--red);font-size:13px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 18px}
-  .rule{border:2px dashed var(--line);background:var(--panel);padding:14px 16px;margin:10px 0}
-  .rule b{color:var(--white)}
-  .candle{font-size:40px;text-align:center;margin:24px 0 6px;filter:drop-shadow(0 0 12px rgba(179,18,27,.6))}
-  .sit{border:2px solid var(--line);background:var(--panel);margin:16px 0;overflow:hidden}
-  .sit.featured{border-color:var(--red)}
-  .sit .vid{position:relative;width:100%;aspect-ratio:16/9;background:#000}
-  .sit .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-  .sit .body{padding:14px 16px}
-  .sit h3{margin:0 0 3px;font-size:18px}
-  .sit .who{color:var(--red);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;font-family:'Rye',Georgia,serif}
-  .sit .when{color:var(--faint);font-size:12px;margin-top:3px}
-  .sit p{color:var(--dim);font-size:14.5px;margin:8px 0 0;line-height:1.5}
-  .sit .badge{display:inline-block;font-family:'Rye',Georgia,serif;font-size:10px;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--red);border:1px solid var(--red);padding:1px 6px;margin-left:8px;vertical-align:2px}
-  .sit .vid.tall{aspect-ratio:9/16;max-width:380px;margin:0 auto}
-  .sit .panel{color:var(--white);font-size:13.5px;margin-top:6px;line-height:1.45}
-  .sit .panel span{color:var(--faint)}
-  .sx-h{font-family:'Rye',Georgia,serif;color:var(--white);font-size:20px;letter-spacing:.06em;margin:34px 0 4px}
-  .sx-h + .hint{margin:0 0 6px}
-  .sit .views{color:var(--white);font-size:13.5px;margin-top:8px;font-weight:600}
-  .sit .views a{font-weight:600}
-  .prem{font-family:'Rye',Georgia,serif;color:var(--white);background:var(--red);display:inline-block;padding:3px 9px;font-size:12px;letter-spacing:.08em;margin:0 0 8px}
-  .listen{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 2px}
-  .listen a.btn{display:inline-block;padding:9px 14px;font-size:13px}
-  .pod{border:2px solid var(--red);background:var(--panel);padding:14px 16px;margin:14px 0 6px}
-  .pod p{color:var(--dim);font-size:14.5px;margin:0 0 10px;line-height:1.5}
+  /* THE SÉANCE AS CASE FILES (12/21/26, Landon's pick: concept 05 inside the Blackout app).
+     Every sitting is a case: the newest is an open folder, the rest sit in the cabinet. */
+  .cf{--paper:#e9dcb5;--paper2:#dccb9c;--ink:#1b1813;--mute:#7a6c4d;--stamp:#d0392b;--tape:#ffd400;font-family:'IBM Plex Mono',ui-monospace,monospace}
+  .cf-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:22px 0 6px;color:#e8dcc0}
+  .cf-hd h1{font:700 30px/1 'IBM Plex Sans Condensed',sans-serif;letter-spacing:.03em;text-transform:uppercase;margin:0}
+  .cf-hd h1 span{color:var(--stamp)}
+  .cf-hd small{font-size:10.5px;letter-spacing:.14em;color:#8f846d;text-align:right;line-height:1.5}
+  .cf-lede{color:#b3a78a;font-size:13px;line-height:1.6;margin:8px 0 18px;max-width:60ch}
+  .folder{position:relative;padding-top:26px;margin:0 0 6px}
+  .tabx{position:absolute;top:0;left:0;max-width:92%;background:var(--paper2);color:var(--ink);border-radius:8px 8px 0 0;padding:7px 16px 5px;font-size:11.5px;font-weight:600;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .paper{background:var(--paper);color:var(--ink);border-radius:0 10px 10px 10px;padding:16px;box-shadow:0 14px 30px rgba(0,0,0,.5);position:relative;
+    background-image:linear-gradient(var(--paper2) 1px,transparent 1px);background-size:100% 26px;background-position:0 -1px}
+  .stamp{position:absolute;right:14px;top:14px;border:3px solid var(--stamp);color:var(--stamp);font:700 15px 'IBM Plex Sans Condensed',sans-serif;letter-spacing:.16em;padding:3px 9px;transform:rotate(7deg);opacity:.88;border-radius:3px;z-index:2;background:rgba(233,220,181,.6)}
+  .evid{background:#fbf8ee;padding:7px 7px 22px;box-shadow:0 4px 10px rgba(0,0,0,.35);margin:2px 0 16px;position:relative;transform:rotate(-1deg)}
+  .evid .vid{position:relative;width:100%;aspect-ratio:16/9;background:#111}
+  .evid .vid.tall{aspect-ratio:9/16;max-width:320px;margin:0 auto}
+  .evid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .evid::before{content:"";position:absolute;top:-18px;left:26px;width:13px;height:38px;border:2.5px solid #7d8791;border-radius:8px;transform:rotate(9deg);z-index:2}
+  .evid .cap{position:absolute;left:10px;bottom:4px;font-size:10px;letter-spacing:.1em;color:#7a6c4d}
+  .f{display:grid;grid-template-columns:96px 1fr;font-size:12.5px;line-height:26px;margin:0}
+  .f dt{color:var(--mute);letter-spacing:.08em}.f dd{font-weight:600;margin:0}
+  .q{font:700 22px/1.15 'IBM Plex Sans Condensed',sans-serif;margin:14px 0 6px;text-transform:uppercase}
+  .q span{background:linear-gradient(transparent 58%,#ffe44d 58%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .paper p.sum{font-size:13px;line-height:26px;margin:4px 0 0;color:#3a3326}
+  .paper a{color:var(--ink);text-decoration:underline;font-weight:600}
+  .cf .btnk{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:var(--paper)!important;text-decoration:none!important;font-weight:600;letter-spacing:.1em;font-size:12.5px;padding:13px;border-radius:6px;margin-top:14px;text-transform:uppercase}
+  .cf .links{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:11.5px;letter-spacing:.04em}
+  .views{font-size:12px;margin-top:10px;color:#3a3326}
+  .prem{display:inline-block;background:var(--stamp);color:#fff;font:700 12px 'IBM Plex Sans Condensed',sans-serif;letter-spacing:.1em;padding:4px 10px;margin:0 0 10px;border-radius:3px}
+  .cf-sec{color:#8f846d;font-size:11px;letter-spacing:.2em;margin:30px 0 10px;display:flex;justify-content:space-between;text-transform:uppercase}
+  details.case{margin:0 0 8px;background:#211d17;border:1px solid #3a3327;border-left:4px solid var(--stamp);border-radius:6px;color:#e8dcc0}
+  details.case summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  details.case summary::-webkit-details-marker{display:none}
+  details.case summary b{font:700 16.5px 'IBM Plex Sans Condensed',sans-serif;display:block;letter-spacing:.02em;text-transform:uppercase}
+  details.case summary small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.45;color:#8f846d;margin-top:3px}
+  details.case summary i{flex:none;font-style:normal;font-size:10.5px;letter-spacing:.12em;color:#7fbf7a;border:1px solid #3f6a3c;padding:2px 6px;border-radius:3px}
+  details.case[open] summary i{color:#ffd400;border-color:#8a7400}
+  details.case .paper{border-radius:0 0 6px 0;margin:0;box-shadow:none}
+  .tape{margin:30px -16px 0;background:var(--tape);color:#111;font:700 14px 'IBM Plex Sans Condensed',sans-serif;letter-spacing:.2em;padding:9px 0;white-space:nowrap;overflow:hidden;transform:rotate(-1.5deg);box-shadow:0 6px 14px rgba(0,0,0,.4)}
+  .sub{margin:18px 0 0;background:#211d17;border:1px dashed #6b5f47;border-radius:8px;padding:16px;color:#e8dcc0}
+  .sub b{font:700 22px 'IBM Plex Sans Condensed',sans-serif;text-transform:uppercase;display:block;margin-bottom:6px}
+  .sub p{font-size:12.5px;line-height:1.55;color:#b3a78a;margin:0}
+  .sub .btnk{background:var(--tape);color:#111!important}
+  .pod{margin:0;background:#211d17;border:1px solid #3a3327;border-radius:8px;padding:16px;color:#e8dcc0}
+  .pod p{color:#b3a78a;font-size:12.5px;line-height:1.6;margin:0 0 10px}
+  .pod .links a{color:#ffd400}
   .pod iframe{display:block;width:100%;height:232px;border:0;border-radius:12px;margin-top:14px}
-  .toons{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:10px 0 6px}
-  .toon{display:block;border:2px solid var(--line);background:#000;color:var(--white);font-weight:400}
-  .toon.up{border-color:var(--red)}
+  .toons{display:flex;overflow-x:auto;scrollbar-width:none;gap:12px;padding:4px 2px 10px}
+  .toons::-webkit-scrollbar{display:none}
+  .toon{flex:none;width:220px;display:block;background:#fbf8ee;padding:6px 6px 8px;box-shadow:0 6px 14px rgba(0,0,0,.45);color:var(--ink);font-weight:400;text-decoration:none}
+  .toon:nth-child(odd){transform:rotate(-1.4deg)}.toon:nth-child(even){transform:rotate(1.2deg)}
   .toon video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
-  .toon .cap{padding:7px 10px;font-size:13px;line-height:1.35}
-  .toon .cap b{font-family:'Rye',Georgia,serif;font-weight:400;color:var(--red);letter-spacing:.08em;font-size:11.5px;text-transform:uppercase;margin-right:6px}
-  #sitCount,#qaCount{font-family:'Rye',Georgia,serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:20px 0 0}
+  .toon .cap{padding:6px 2px 0;font-size:10.5px;letter-spacing:.05em;line-height:1.35}
+  .toon .cap b{color:var(--stamp);margin-right:6px;font-weight:600}
+  .rule{border:1px dashed #6b5f47;border-radius:8px;background:#211d17;padding:14px 16px;margin:16px 0;color:#b3a78a;font-size:12.5px;line-height:1.6}
+  .rule b{color:#e8dcc0}.rule a{color:#ffd400}
+  #sitCount,#qaCount{display:none}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -81,38 +102,37 @@
   </div>
 </header>
 <main class="wrap">
-  <div class="sx-title">THE SÉANCE</div>
-  <div class="sx-sub">Horror people at the table. True stories, straight answers.</div>
-
-  <p style="color:var(--dim);font-size:15px;max-width:60ch">Every week Landon Brittain and Danny Alamary sit somebody down at the table in Laurel Canyon: a director, an actress, a medium, a legend. They tell the story they do not tell anywhere else. The newest sitting is first.</p>
-
-  <div class="sx-h">🕯 The Sittings</div>
+<div class="cf">
+  <div class="cf-hd"><h1>The S&eacute;ance<br><span>Case Files</span></h1><small>CLEARANCE: PUBLIC<br><span id="cfCount">ON RECORD</span></small></div>
+  <p class="cf-lede">Every week Landon Brittain and Danny Alamary sit somebody down at the table in Laurel Canyon: a director, an actress, a medium, a legend. They tell the story they do not tell anywhere else. Every sitting goes on file. The newest is open.</p>
   <div id="sitCount"></div>
   <div id="sittings"></div>
 
-  <div class="rule"><b>Got a true story?</b> Send it in. Every week the hosts pick the best one and read it at the table. We ask you first, and you can stay anonymous. <a href="index.html#feed">Send your story &rarr;</a></div>
+  <div class="tape">SUBMIT A STATEMENT &middot; SUBMIT A STATEMENT &middot; SUBMIT A STATEMENT &middot; SUBMIT A STATEMENT &middot; SUBMIT A STATEMENT</div>
+  <div class="sub"><b>Something happened to you?</b><p>File it. Every week the hosts read the best true statement at the table. We ask you first, and your name can stay off the record.</p><a class="btnk" href="index.html#feed">File your statement</a></div>
 
-  <div class="sx-h">🎧 Listen to The Séance</div>
+  <div class="cf-sec"><span>Audio evidence: the podcast</span><span>Every Tuesday</span></div>
   <div class="pod">
     <p>Every sitting is also a podcast. Follow the show on Spotify or Apple Podcasts so a new episode lands every Tuesday, and if it scared you, leave a rating. It is the fastest way to get the circle in front of more horror people.</p>
-    <div class="listen">
-      <a class="btn" href="https://open.spotify.com/show/20qpMJI0zQFF4KfFqhitvE" target="_blank" rel="noopener">Listen on Spotify ↗</a>
-      <a class="btn ghost" href="https://podcasts.apple.com/us/podcast/the-s%C3%A9ance/id6820220743" target="_blank" rel="noopener">Listen on Apple Podcasts ↗</a>
-      <a class="btn ghost" href="https://www.youtube.com/@HorrorMeet" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+    <div class="links">
+      <a href="https://open.spotify.com/show/20qpMJI0zQFF4KfFqhitvE" target="_blank" rel="noopener">SPOTIFY ↗</a>
+      <a href="https://podcasts.apple.com/us/podcast/the-s%C3%A9ance/id6820220743" target="_blank" rel="noopener">APPLE PODCASTS ↗</a>
+      <a href="https://www.youtube.com/@HorrorMeet" target="_blank" rel="noopener">YOUTUBE ↗</a>
     </div>
     <iframe src="https://open.spotify.com/embed/show/20qpMJI0zQFF4KfFqhitvE?utm_source=generator&amp;theme=0" title="The Séance on Spotify" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
   </div>
   <div id="toonWrap" hidden>
-  <div class="sx-h">🎨 At the Table, Animated</div>
-  <p class="hint">Every guest gets drawn into the circle. This is the cartoon that plays on the TV behind the table while we record.</p>
+  <div class="cf-sec"><span>Exhibits: the courtroom sketches</span><span>Animated</span></div>
+  <p class="cf-lede" style="margin-top:0">Every guest gets drawn into the circle. This is the cartoon that plays on the TV behind the table while we record.</p>
   <div class="toons" id="toons"></div>
   </div>
   <div class="rule"><b>Made horror? Sit with us.</b> Directors, producers, FX artists, actors: if your work is on the film shelf, you can host a sitting. Message @LandonXXL on the board.</div>
 
-  <div class="sx-h">🎤 From the Room</div>
-  <p class="hint">Premiere and festival Q&amp;As, filmed from the seats. Most people never get into these rooms. Here is what the actors, directors and producers said when they did.</p>
+  <div class="cf-sec"><span>Field recordings: premiere Q&amp;As</span><span id="qaN"></span></div>
+  <p class="cf-lede" style="margin-top:0">Filmed from the seats. Most people never get into these rooms. Here is what the actors, directors and producers said when they did.</p>
   <div id="qaCount"></div>
   <div id="qas"></div>
+</div>
 
 
   <p class="hint" style="margin-top:18px">Guests speak for themselves. The circle is respectful or the circle is closed. <a href="rules.html">House rules</a> apply.</p>
@@ -139,40 +159,66 @@ const { data, error } = await sb.from('seance_sittings')
    sitting, so each sitting card gets show-level listen buttons next to YouTube */
 const SPOTIFY = 'https://open.spotify.com/show/20qpMJI0zQFF4KfFqhitvE';
 const APPLE = 'https://podcasts.apple.com/us/podcast/the-s%C3%A9ance/id6820220743';
-const card = (r) => {
+/* case files (12/21/26): one file per sitting. caseNo numbers sittings in the order they
+   happened (a scheduled premiere is the next number); Q&As are field recordings, QA-01 on. */
+const caseNo = new Map();
+const pad = (n) => String(n).padStart(3, '0');
+const upcomingOf = (r) => { const t = r.premiere_at ? new Date(r.premiere_at).getTime() : 0; return t && t > Date.now() - 3 * 3600e3; };
+const fileBody = (r, big) => {
   const when = r.happened_at
     ? new Date(r.happened_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Los_Angeles' })
     : '';
   const where = [r.event, r.venue].filter(Boolean).join(', ');
+  const upcoming = upcomingOf(r);
+  const pAt = upcoming ? new Date(r.premiere_at) : null;
   const vid = r.youtube_id
-    ? '<div class="vid' + (r.vertical ? ' tall' : '') + '"><iframe data-seance="' + r.id + '" src="https://www.youtube-nocookie.com/embed/'
+    ? '<div class="evid"><div class="vid' + (r.vertical ? ' tall' : '') + '"><iframe data-seance="' + r.id + '" src="https://www.youtube-nocookie.com/embed/'
       + encodeURIComponent(r.youtube_id) + '" title="' + esc(r.guest) + ' on HorrorMeet" loading="lazy" allowfullscreen '
-      + 'allow="accelerometer; clipboard-write; encrypted-media; picture-in-picture"></iframe></div>'
+      + 'allow="accelerometer; clipboard-write; encrypted-media; picture-in-picture"></iframe></div><span class="cap">EXHIBIT \u00b7 ' + esc(caseNo.get(r.id) || '') + '</span></div>'
     : '';
-  const meta = [when, r.kind === 'qa' ? where : r.film].filter(Boolean).join(' · ');
-  /* a scheduled YouTube Premiere: the embed shows YouTube's own waiting room,
-     and the card carries the time plus a live countdown */
-  const pAt = r.premiere_at ? new Date(r.premiere_at) : null;
-  const upcoming = pAt && pAt.getTime() > Date.now() - 3 * 3600e3;
   const pLine = upcoming
-    ? '<div class="prem" data-at="' + pAt.toISOString() + '">\u{1F56F} PREMIERE \u00b7 '
+    ? '<div class="prem" data-at="' + pAt.toISOString() + '">PREMIERE \u00b7 '
       + esc(pAt.toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }))
       + ' PT <span class="cd"></span></div>'
     : '';
-  return '<div class="sit' + (r.featured || upcoming ? ' featured' : '') + '" id="' + (upcoming ? 'premiere' : 'sit-' + r.id) + '">' + vid + '<div class="body">'
-    + pLine
-    + '<h3>' + esc(r.guest) + (upcoming ? '<span class="badge">premiere</span>' : r.featured ? '<span class="badge">latest</span>' : '') + '</h3>'
-    + (r.guest_role ? '<div class="who">' + esc(r.guest_role) + '</div>' : '')
-    + (meta ? '<div class="when">' + esc(meta) + '</div>' : '')
-    + (r.panelists ? '<div class="panel"><span>On stage:</span> ' + esc(r.panelists) + '</div>' : '')
-    + (r.host ? '<div class="panel"><span>Hosted by</span> ' + esc(r.host) + '</div>' : '')
-    + (r.summary ? '<p>' + esc(r.summary) + '</p>' : '')
-    + (r.youtube_id ? '<div class="views"><span data-seance-count="' + r.id + '"></span> \u00b7 <a data-seance-yt="' + r.id
-      + '" href="https://www.youtube.com/watch?v=' + encodeURIComponent(r.youtube_id) + '" target="_blank" rel="noopener">Watch on YouTube \u2197</a></div>' : '')
-    + (r.kind !== 'qa' ? '<div class="listen"><a class="btn" href="'+ SPOTIFY + '" target="_blank" rel="noopener">Listen on Spotify \u2197</a>'
-      + '<a class="btn ghost" href="' + APPLE + '" target="_blank" rel="noopener">Listen on Apple Podcasts \u2197</a></div>' : '')
-    + (r.slug ? '<p><a href="qa/' + encodeURIComponent(r.slug) + '.html">Read what was said, with chapters \u2192</a></p>' : '')
-    + '</div></div>';
+  const rows = [
+    ['WITNESS', r.guest + (r.guest_role ? ', ' + r.guest_role : '')],
+    r.kind === 'qa' ? ['LOCATION', where] : ['RE', r.film],
+    r.panelists ? ['ON STAGE', r.panelists] : null,
+    r.host ? ['HOSTED BY', r.host] : null,
+    ['DATE', when],
+    r.kind !== 'qa' ? ['TAKEN BY', 'L. Brittain, D. Alamary'] : null,
+  ].filter((x) => x && x[1]);
+  /* the summary's first sentence is the highlighted line; the rest reads as the report */
+  const sum = (r.summary || '').trim();
+  const cut = sum.search(/[.!?](\s|$)/);
+  const lead = big && cut > 20 && cut < 160 ? sum.slice(0, cut + 1) : '';
+  const rest = lead ? sum.slice(cut + 1).trim() : sum;
+  return pLine + vid
+    + '<dl class="f">' + rows.map(([k, v]) => '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl>'
+    + (lead ? '<div class="q"><span>' + esc(lead) + '</span></div>' : '')
+    + (rest ? '<p class="sum">' + esc(rest) + '</p>' : '')
+    + (r.youtube_id ? '<div class="views"><span data-seance-count="' + r.id + '"></span></div>'
+      + '<a class="btnk" data-seance-yt="' + r.id + '" href="https://www.youtube.com/watch?v=' + encodeURIComponent(r.youtube_id)
+      + '" target="_blank" rel="noopener">\u25B6 ' + (r.kind === 'qa' ? 'Play the recording' : 'Play the statement') + ' on YouTube</a>' : '')
+    + '<div class="links">'
+    + (r.kind !== 'qa' ? '<a href="' + SPOTIFY + '" target="_blank" rel="noopener">SPOTIFY \u2197</a><a href="' + APPLE + '" target="_blank" rel="noopener">APPLE PODCASTS \u2197</a>' : '')
+    + (r.slug ? '<a href="qa/' + encodeURIComponent(r.slug) + '.html">READ THE TRANSCRIPT \u2192</a>' : '')
+    + '</div>';
+};
+const label = (r) => (r.kind === 'qa' ? r.film || r.event || '' : r.film) || '';
+const card = (r, i) => {
+  const upcoming = upcomingOf(r);
+  const id = upcoming ? 'premiere' : 'sit-' + r.id;
+  const no = caseNo.get(r.id) || '';
+  if (i === 0 && r.kind !== 'qa') {
+    return '<div class="folder" id="' + id + '"><div class="tabx">CASE ' + esc(no) + ' \u00b7 ' + esc(String(label(r) || r.guest).toUpperCase()) + '</div>'
+      + '<div class="paper"><div class="stamp">' + (upcoming ? 'PREMIERE' : 'OPEN') + '</div>' + fileBody(r, true) + '</div></div>';
+  }
+  const sub = [r.guest_role, label(r)].filter(Boolean).join(' \u00b7 ');
+  return '<details class="case" id="' + id + '"><summary><div><b>' + esc(no) + ' \u00b7 ' + esc(r.guest) + '</b>'
+    + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div><i>' + (upcoming ? 'PREMIERE' : 'ON FILE') + '</i></summary>'
+    + '<div class="paper">' + fileBody(r, false) + '</div></details>';
 };
 const count = (n, one, many) => n + ' ' + (n === 1 ? one : many) + ' on the record';
 
@@ -185,14 +231,20 @@ if (error) {
   const rows = (data || []).slice().sort((a, b) => soon(a) - soon(b));
   const qas = rows.filter((r) => r.kind === 'qa');
   const sits = rows.filter((r) => r.kind !== 'qa');
+  sits.slice().sort((a, b) => new Date(a.premiere_at || a.happened_at) - new Date(b.premiere_at || b.happened_at))
+    .forEach((r, i) => caseNo.set(r.id, pad(i + 1)));
+  qas.slice().sort((a, b) => new Date(a.happened_at) - new Date(b.happened_at))
+    .forEach((r, i) => caseNo.set(r.id, 'QA-' + String(i + 1).padStart(2, '0')));
   if (qas.length) {
     document.getElementById('qaCount').textContent = count(qas.length, 'Q&A', 'Q&As');
-    qaBox.innerHTML = qas.map(card).join('');
+    document.getElementById('qaN').textContent = qas.length + ' on file';
+    qaBox.innerHTML = qas.map((r) => card(r, 1)).join('');
   } else {
     qaBox.innerHTML = '<div class="rule">First premiere Q&amp;As are being cut now.</div>';
   }
   if (sits.length) {
     document.getElementById('sitCount').textContent = count(sits.length, 'sitting', 'sittings');
+    document.getElementById('cfCount').textContent = sits.length + ' CASES ON FILE';
     sitBox.innerHTML = sits.map(card).join('');
     /* the cartoon table loops: 12-second seamless silent clips cut from the TV
        loop, numbered by sitting order; they only play while on screen */
@@ -205,7 +257,7 @@ if (error) {
         const src = esc(r.loop_video);
         return '<a class="toon' + (up ? ' up' : '') + '" href="#' + (up ? 'premiere' : 'sit-' + r.id) + '">'
           + '<video muted loop playsinline preload="none" poster="' + src.replace(/\.mp4$/, '.jpg') + '" src="' + src + '"></video>'
-          + '<div class="cap"><b>Ep. ' + n + (up ? ' \u00b7 premieres ' + esc(new Date(r.premiere_at).toLocaleDateString('en-US', { weekday: 'short', month: 'numeric', day: 'numeric', timeZone: 'America/Los_Angeles' })) : '') + '</b>'
+          + '<div class="cap"><b>EXHIBIT ' + pad(n) + (up ? ' \u00b7 premieres ' + esc(new Date(r.premiere_at).toLocaleDateString('en-US', { weekday: 'short', month: 'numeric', day: 'numeric', timeZone: 'America/Los_Angeles' })) : '') + '</b>'
           + esc(r.guest) + '</div></a>';
       }).join('');
       document.getElementById('toonWrap').hidden = false;
@@ -231,9 +283,15 @@ const tick = () => document.querySelectorAll('.prem').forEach((el) => {
   cd.textContent = '\u00b7 in ' + (h >= 24 ? Math.floor(h / 24) + 'd ' + (h % 24) + 'h' : h + 'h ' + m + 'm');
 });
 tick(); setInterval(tick, 30e3);
+/* a link to a closed case (a cartoon exhibit, the home screen) opens its file */
+window.addEventListener('hashchange', () => {
+  const t = document.getElementById(location.hash.slice(1));
+  if (t && t.tagName === 'DETAILS') t.open = true;
+});
 /* a link from the home screen lands on its sitting, clear of the sticky header */
 if (/^#(premiere|sit-\d+)$/.test(location.hash)) {
   const target = document.getElementById(location.hash.slice(1));
+  if (target && target.tagName === 'DETAILS') target.open = true;
   const land = () => {
     if (!target) return;
     const head = document.querySelector('header.app');
@@ -242,7 +300,7 @@ if (/^#(premiere|sit-\d+)$/.test(location.hash)) {
   land(); setTimeout(land, 700);
 }
 </script>
-<script defer src="nav.js?v=12"></script>
+<script defer src="nav.js?v=13"></script>
 <script type="module" src="live.js?v=9"></script>
 </body>
 </html>

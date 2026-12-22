@@ -69,7 +69,7 @@ sb.channel('front-porch')
     st.textContent = `
 #lettersBtn{display:inline-flex;align-items:center;gap:7px;color:var(--white);background:var(--red);border:2px solid var(--red);
   padding:6px 12px 6px 10px;margin-right:8px;text-decoration:none;white-space:nowrap;position:relative;
-  font-family:Georgia,serif;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;box-shadow:3px 3px 0 var(--red-deep)}
+  font-family:Inter,-apple-system,sans-serif;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;box-shadow:3px 3px 0 var(--red-deep)}
 #lettersBtn .env{font-size:26px;line-height:1}
 #lettersBtn .n{position:absolute;top:-10px;right:-10px;background:var(--white);color:var(--red);font-size:12px;font-weight:700;
   border-radius:10px;padding:2px 6px;line-height:1.2;border:2px solid var(--red)}

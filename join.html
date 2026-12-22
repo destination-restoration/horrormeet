@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Register · Horror Meet (HorrorMeet)</title>
 <meta name="theme-color" content="#0b0b0e">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frijole&family=Rye&display=swap">
-<link rel="stylesheet" href="styles.css?v=30">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css?v=31">
 <style>
-  .join-title{font-family:'Frijole',Impact,fantasy;font-size:26px;color:var(--white);text-shadow:3px 3px 0 var(--red-deep);margin:22px 0 4px}
+  .join-title{font-family:var(--display);font-size:26px;color:var(--white);text-shadow:3px 3px 0 var(--red-deep);margin:22px 0 4px}
   .join-sub{color:var(--dim);font-size:14.5px;margin:0 0 18px}
-  label{display:block;font-family:'Rye',Georgia,serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin:14px 0 6px}
-  label .opt{color:var(--faint);text-transform:none;letter-spacing:0;font-family:Georgia,serif;font-style:italic}
+  label{display:block;font-family:var(--ui);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin:14px 0 6px}
+  label .opt{color:var(--faint);text-transform:none;letter-spacing:0;font-family:var(--ui);font-style:italic}
   .avail{font-size:12.5px;margin-top:5px}
   .avail.ok{color:var(--good)} .avail.no{color:var(--red)}
   .divider{border-top:2px dashed var(--line);margin:22px 0 6px;position:relative}
-  .divider span{position:absolute;top:-11px;left:0;background:var(--black);padding-right:10px;font-family:'Rye',Georgia,serif;font-size:11px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
+  .divider span{position:absolute;top:-11px;left:0;background:var(--black);padding-right:10px;font-family:var(--ui);font-size:11px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -153,7 +153,7 @@ $('jSend').addEventListener('click', async () => {
 
 $('jBack').addEventListener('click', () => { $('step2').classList.add('hidden'); $('step1').classList.remove('hidden'); });
 </script>
-<script defer src="nav.js?v=12"></script>
+<script defer src="nav.js?v=13"></script>
 <script type="module" src="live.js?v=9"></script>
 </body>
 </html>

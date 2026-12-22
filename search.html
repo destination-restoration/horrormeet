@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Search · Horror Meet (HorrorMeet)</title>
 <meta name="theme-color" content="#0b0b0e">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frijole&family=Rye&display=swap">
-<link rel="stylesheet" href="styles.css?v=30">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css?v=31">
 <style>
-  .join-title{font-family:'Frijole',Impact,fantasy;font-size:26px;color:var(--white);text-shadow:3px 3px 0 var(--red-deep);margin:22px 0 4px}
+  .join-title{font-family:var(--display);font-size:26px;color:var(--white);text-shadow:3px 3px 0 var(--red-deep);margin:22px 0 4px}
   .join-sub{color:var(--dim);font-size:14.5px;margin:0 0 14px}
   header .sitesearch{display:none}  /* this page already is the search box */
 </style>
@@ -175,7 +175,7 @@ $('sq').addEventListener('input', () => {
 const initial = new URLSearchParams(location.search).get('q') || '';
 if (initial) { $('sq').value = initial; run(initial); }
 </script>
-<script defer src="nav.js?v=12"></script>
+<script defer src="nav.js?v=13"></script>
 <script type="module" src="live.js?v=9"></script>
 </body>
 </html>

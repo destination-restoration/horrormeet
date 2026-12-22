@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Vault · Horror Meet (HorrorMeet)</title>
 <meta name="theme-color" content="#0b0b0e">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frijole&family=Rye&display=swap">
-<link rel="stylesheet" href="styles.css?v=30">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css?v=31">
 <style>
-  .vx-title{font-family:'Frijole',Impact,fantasy;font-size:30px;color:var(--white);text-shadow:3px 3px 0 var(--red-deep);margin:24px 0 4px;line-height:1.2}
-  .vx-sub{font-family:'Rye',Georgia,serif;color:var(--red);font-size:13px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 18px}
+  .vx-title{font-family:var(--display);font-size:30px;color:var(--white);text-shadow:3px 3px 0 var(--red-deep);margin:24px 0 4px;line-height:1.2}
+  .vx-sub{font-family:var(--ui);color:var(--red);font-size:13px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 18px}
   .vfilm{border:2px solid var(--line);background:var(--panel);padding:14px 16px;margin:12px 0}
   .vfilm h3{margin:0 0 3px;font-size:16.5px}
   .vfilm .yr{color:var(--red);font-size:12px;letter-spacing:.1em}
   .vfilm p{margin:5px 0 8px;font-size:13.5px;color:var(--dim)}
-  .vfilm a.watch{display:inline-block;background:var(--red);color:#0a0607;font-family:'Rye',Georgia,serif;padding:7px 16px;text-decoration:none;font-size:13px;letter-spacing:.08em}
+  .vfilm a.watch{display:inline-block;background:var(--red);color:#0a0607;font-family:var(--ui);padding:7px 16px;text-decoration:none;font-size:13px;letter-spacing:.08em}
   .vfilm .rights{margin:7px 0 0;font-size:11.5px;color:var(--faint)}
   .vfilm.pick{border-color:var(--red)}
-  .vfilm .badge{display:inline-block;font-family:'Rye',Georgia,serif;font-size:10px;letter-spacing:.14em;
+  .vfilm .badge{display:inline-block;font-family:var(--ui);font-size:10px;letter-spacing:.14em;
     text-transform:uppercase;color:var(--red);border:1px solid var(--red);padding:1px 6px;margin-left:8px;vertical-align:2px}
-  .vcount{font-family:'Rye',Georgia,serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:16px 0 0}
+  .vcount{font-family:var(--ui);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:16px 0 0}
   .vmore{margin:18px 0 0;text-align:center}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -167,7 +167,7 @@ import { sb } from './app-core.js';
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); term = q.value.trim(); load(true); } });
 })();
 </script>
-<script defer src="nav.js?v=12"></script>
+<script defer src="nav.js?v=13"></script>
 <script type="module" src="live.js?v=9"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
-const CACHE = 'horrormeet-v77';
+const CACHE = 'horrormeet-v78';
 const PAGES = 'horrormeet-pages-v1';
-const SHELL = ['./index.html', './offline.html', './signin.html', './join.html', './styles.css?v=30', './app.js?v=36', './nav.js?v=12', './pwa.js?v=1', './search.html', './press.html', './rules.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const SHELL = ['./index.html', './offline.html', './signin.html', './join.html', './styles.css?v=31', './app.js?v=37', './nav.js?v=13', './pwa.js?v=1', './search.html', './press.html', './rules.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const MAX_PAGES = 60;
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));

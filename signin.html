@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in · Horror Meet (HorrorMeet)</title>
 <meta name="theme-color" content="#0b0b0e">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frijole&family=Rye&display=swap">
-<link rel="stylesheet" href="styles.css?v=30">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css?v=31">
 <style>
-  .join-title{font-family:'Frijole',Impact,fantasy;font-size:26px;color:var(--white);text-shadow:3px 3px 0 var(--red-deep);margin:22px 0 4px}
+  .join-title{font-family:var(--display);font-size:26px;color:var(--white);text-shadow:3px 3px 0 var(--red-deep);margin:22px 0 4px}
   .join-sub{color:var(--dim);font-size:14.5px;margin:0 0 18px}
-  label{display:block;font-family:'Rye',Georgia,serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin:14px 0 6px}
+  label{display:block;font-family:var(--ui);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin:14px 0 6px}
   .pwhint{font-size:12.5px;margin-top:5px;color:var(--faint)}
   .divider{border-top:2px dashed var(--line);margin:24px 0 8px;position:relative}
-  .divider span{position:absolute;top:-11px;left:0;background:var(--black);padding-right:10px;font-family:'Rye',Georgia,serif;font-size:11px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
+  .divider span{position:absolute;top:-11px;left:0;background:var(--black);padding-right:10px;font-family:var(--ui);font-size:11px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
   .newhere{margin:14px 0 0;font-size:15px;color:var(--dim)}
   .newhere a{font-size:16px}
 </style>
@@ -64,7 +64,7 @@
     <input id="sPassword" type="password" placeholder="your password" autocomplete="current-password">
     <div class="pwhint"><span id="sPwToggle" style="color:var(--red);cursor:pointer">Show</span></div>
 
-    <label class="hint" style="display:flex;align-items:center;gap:6px;margin:14px 0 0;cursor:pointer;text-transform:none;letter-spacing:0;font-family:Georgia,serif;color:var(--dim);font-size:13px"><input type="checkbox" id="sKeep" checked style="width:auto">Keep me signed in on this device</label>
+    <label class="hint" style="display:flex;align-items:center;gap:6px;margin:14px 0 0;cursor:pointer;text-transform:none;letter-spacing:0;font-family:var(--ui);color:var(--dim);font-size:13px"><input type="checkbox" id="sKeep" checked style="width:auto">Keep me signed in on this device</label>
 
     <div class="actions" style="margin-top:18px">
       <button class="btn red" id="sGo">Sign in</button>
@@ -156,7 +156,7 @@ sb.auth.onAuthStateChange(async (event) => {
   }
 })();
 </script>
-<script defer src="nav.js?v=12"></script>
+<script defer src="nav.js?v=13"></script>
 <script type="module" src="live.js?v=9"></script>
 </body>
 </html>

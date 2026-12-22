@@ -16,27 +16,27 @@
 <meta name="twitter:card" content="summary">
 <meta name="application-name" content="Horror Meet">
 <meta name="apple-mobile-web-app-title" content="Horror Meet">
-<meta name="theme-color" content="#0b0b0e">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frijole&family=Rye&display=swap">
-<link rel="stylesheet" href="styles.css?v=30">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css?v=31">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
 <script defer src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <style>
-  #mapEl{height:62vh;min-height:380px;border:2px solid var(--line);background:#111}
+  #mapEl{height:62vh;min-height:380px;border:1px solid #222;background:#111}
   #mapEl .dark-tiles{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.4)}
-  .hm-cluster{background:rgba(179,18,27,.85);border:2px solid #f3ede4;color:#fff;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:700;
-    box-shadow:0 0 10px rgba(179,18,27,.7)}
+  .hm-cluster{background:rgba(255,31,45,.9);border:2px solid #f3ede4;color:#fff;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-family:var(--ui);font-weight:700;
+    box-shadow:0 0 10px rgba(255,31,45,.6)}
   .hm-cluster span{line-height:1}
   .mapfilters{display:flex;flex-wrap:wrap;gap:6px}
   .mapfilters button{background:var(--black);border:2px solid var(--line);color:var(--dim);
-    font-family:Georgia,serif;font-size:12.5px;padding:5px 10px;cursor:pointer;white-space:nowrap;
+    font-family:var(--ui);font-size:12.5px;padding:5px 10px;cursor:pointer;white-space:nowrap;
     display:inline-flex;align-items:center;gap:6px;line-height:1.2}
   .mapfilters button .n{font-weight:700;color:var(--white);font-size:12px}
   .mapfilters button:hover{border-color:var(--red);color:var(--white)}
@@ -47,49 +47,79 @@
   .mapfilters button.sale.on{background:#2ecc71;border-color:#2ecc71;color:#08110b}
   .mapfilters button.sale.on .n{color:#08110b}
   .leaflet-popup-content .loadingpop{color:#8b7f84;font-size:12.5px}
-  .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#161014;color:#eee;border:1px solid #b3121b;border-radius:0}
-  .leaflet-popup-content{font-family:Georgia,serif;font-size:14px}
+  .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#111;color:#eee;border:1px solid #2a2a2a}.leaflet-popup-content-wrapper{border-radius:14px}
+  .leaflet-popup-content{font-family:var(--ui);font-size:14px}
   .leaflet-popup-content b{color:#e8babf}
   .leaflet-popup-content .cat{color:#b3121b;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
   .leaflet-popup-content .addr{margin-top:8px;color:#e8babf;font-size:13px}
   .leaflet-popup-content .val{margin-top:8px;color:#e8d9a0;font-size:13px}
   .leaflet-popup-content .valnote{color:#8b7f84;font-size:11.5px;margin-top:3px}
-  .leaflet-popup-content .forsale{margin-top:8px;padding:6px 8px;border:2px solid #2ecc71;color:#2ecc71;font-family:'Rye',Georgia,serif;font-size:12px;letter-spacing:.06em}
+  .leaflet-popup-content .forsale{margin-top:8px;padding:6px 8px;border:2px solid #2ecc71;color:#2ecc71;font-family:var(--ui);font-size:12px;letter-spacing:.06em}
   .leaflet-popup-content .forsale a{color:#fff;text-decoration:underline}
   .leaflet-popup-content .saletag{color:#2ecc71}
   .pin-sale{filter:drop-shadow(0 0 6px #2ecc71)}
   .leaflet-popup-content .maplinks{display:flex;gap:6px;margin:8px 0 6px;flex-wrap:wrap}
-  .leaflet-popup-content .maplinks a{flex:1;text-align:center;padding:7px 8px;border:2px solid #b3121b;color:#fff;background:#1c0d10;text-decoration:none;font-family:'Rye',Georgia,serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+  .leaflet-popup-content .maplinks a{flex:1;text-align:center;padding:7px 8px;border:2px solid #b3121b;color:#fff;background:#1c0d10;text-decoration:none;font-family:var(--ui);font-size:11px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
   .leaflet-popup-content .maplinks a:hover{background:#b3121b}
   .leaflet-popup-content-wrapper{min-width:230px}
   .addmode #mapEl{cursor:crosshair;outline:2px dashed #b3121b}
-  /* home screen (12/21/26) */
-  .home-seance{display:block;border:2px solid #c8a2ff;background:#12061a;margin:10px 0 6px;color:var(--text);font-weight:400;
-    box-shadow:0 0 16px rgba(170,90,255,.35)}
-  .home-seance .hs-img{position:relative;aspect-ratio:16/9;background:#1a0a22 center/cover no-repeat;
-    background-image:radial-gradient(ellipse at 50% 40%, rgba(255,170,60,.28) 0, rgba(120,40,160,.3) 40%, transparent 72%)}
-  .home-seance .hs-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;
-    background:rgba(10,6,7,.72);border:2px solid #fff;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;padding-left:4px}
-  .home-seance .hs-body{padding:12px 14px 16px}
-  .home-seance .hs-kick{font-family:'Rye',Georgia,serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#ffb347}
-  .home-seance h2{margin:6px 0 6px;font-family:Georgia,serif;font-size:22px;line-height:1.2;color:var(--white)}
-  .home-seance p{margin:0 0 12px;color:var(--dim);font-size:14.5px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-  .home-seance .btn{display:inline-block}
-  .home-under{margin:6px 4px 0}
+  /* home screen: BLACKOUT (12/21/26). The newest sitting fills the first screen like a poster. */
+  h1.brandline{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .bo-hero{display:block;position:relative;margin:0 -16px;height:min(72vh,560px);min-height:430px;background:#111 center/cover no-repeat;color:#f5f5f5;font-weight:400}
+  .bo-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2) 0,rgba(0,0,0,0) 28%,rgba(0,0,0,.88) 74%,#000 100%)}
+  .bo-hero .in{position:absolute;left:20px;right:20px;bottom:22px;z-index:2}
+  .bo-lab{font:700 11px/1.3 var(--ui);letter-spacing:.22em;text-transform:uppercase;color:var(--red)}
+  .bo-hero h2{font-family:var(--display);font-weight:400;font-size:clamp(40px,12vw,58px);line-height:.98;text-transform:uppercase;margin:10px 0 12px;letter-spacing:.005em}
+  .bo-hero p{color:#b8b8b8;font-size:15px;line-height:1.45;margin:0 0 18px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .bo-row{display:flex;gap:10px;flex-wrap:wrap}
+  .bo-row .btn{display:inline-flex;align-items:center;gap:8px}
+  .hscroll{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:12px;margin:0 -16px;padding:0 16px}
+  .hscroll::-webkit-scrollbar{display:none}
+  .bo-chips{gap:8px;padding-top:18px;padding-bottom:4px}
+  .bo-chips a{flex:none;border:1px solid #2a2a2a;border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:600;color:#aaa}
+  .bo-chips a.on{background:#f5f5f5;color:#000;border-color:#f5f5f5}
+  .bo-h{font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.02em;text-transform:uppercase;margin:28px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .bo-h small{font:600 12px var(--ui);color:#777;letter-spacing:.02em;text-transform:none}
+  .bo-h a{font:600 12.5px var(--ui);color:#999}
+  .bo-ep{flex:none;width:240px;color:#f5f5f5;font-weight:400}
+  .bo-ep div{height:135px;border-radius:10px;background:#111 center/cover;margin-bottom:9px}
+  .bo-ep b{display:block;font-size:14.5px;font-weight:700}.bo-ep span{font-size:12.5px;color:#888}
+  .home-films{display:flex;overflow-x:auto;scrollbar-width:none;gap:12px;margin:0 -16px;padding:0 16px}
+  .home-films::-webkit-scrollbar{display:none}
+  .home-films a{flex:none;width:118px;position:relative;color:#888;font-weight:500;font-size:12px;line-height:1.3}
+  .home-films img{width:118px;height:176px;object-fit:cover;border-radius:8px;display:block;margin-bottom:7px;background:#111}
+  .home-films em{position:absolute;left:-6px;top:118px;font:400 64px/1 var(--display);font-style:normal;color:#000;-webkit-text-stroke:2px var(--red)}
+  .bo-band{margin:30px 0 0;background:var(--red);border-radius:16px;padding:22px;color:#fff}
+  .bo-band h3{font-family:var(--display);font-weight:400;font-size:34px;line-height:1;text-transform:uppercase;margin:0 0 8px}
+  .bo-band p{font-size:14.5px;line-height:1.45;margin:0 0 16px}
+  .bo-band .btn{background:#000}
+  .bo-places a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid #1c1c1c;color:#f5f5f5;font-weight:400}
+  .bo-places b{display:block;font-size:15.5px;font-weight:700;margin-bottom:3px}.bo-places span{font-size:12.5px;color:#888}
+  .bo-places i{font-style:normal;color:var(--red);font-weight:800;font-size:12px;letter-spacing:.1em;white-space:nowrap;text-transform:uppercase}
+  .bo-near{margin-top:14px}
+  .home-under{margin:8px 0 0}
   .home-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
   .home-actions .btn{display:inline-block}
-  .home-story h3,.home-atlas h3{font-family:'Rye',Georgia,serif;font-weight:400;color:var(--red);letter-spacing:.06em;font-size:16px}
-  .home-films{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 0}
-  .home-films a{display:block;color:var(--dim);font-weight:400;font-size:11.5px;line-height:1.25;text-align:center}
-  .home-films img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;border:2px solid var(--line);margin-bottom:4px;background:#111}
-  .home-films a:hover img{border-color:var(--red)}
-  a.home-atlas{display:block;color:var(--text);font-weight:400;
-    background:radial-gradient(circle at 82% 30%, rgba(179,18,27,.35) 0, transparent 9%),radial-gradient(circle at 68% 70%, rgba(232,217,160,.22) 0, transparent 7%),
-      radial-gradient(circle at 90% 78%, rgba(179,18,27,.3) 0, transparent 8%),var(--panel)}
-  .home-more{margin:22px 4px 0;font-size:14px;color:var(--dim)}
+  .home-more{margin:26px 0 0;font-size:14px;color:var(--dim)}
   .home-more span{color:var(--faint);font-size:12.5px}
-  h1.brandline{font-family:'Rye',Georgia,serif;font-size:17px;font-weight:400;color:var(--white);letter-spacing:.04em;margin:14px 0 12px;line-height:1.35}
-  h1.brandline span{display:block;font-family:Georgia,serif;font-size:13.5px;color:var(--dim);letter-spacing:0;margin-top:3px}
+  .bo-foot{color:#555;font-size:12px;margin-top:22px}
+  /* the Atlas: centered on you (12/21/26) */
+  .atlas-top{display:flex;gap:8px;margin:0 0 10px}
+  .atlas-top .btn{padding:9px 14px;font-size:13px;white-space:nowrap}
+  #mapFilters.mapfilters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px!important;padding:0 16px}
+  #mapFilters.mapfilters::-webkit-scrollbar{display:none}
+  .mapfilters button{border-radius:999px!important;border-width:1px!important;flex:none;padding:7px 12px!important}
+  .mapfilters button.on{background:#f5f5f5!important;border-color:#f5f5f5!important;color:#000!important}
+  .mapfilters button.on .n{color:#000!important}
+  #mapEl{border-radius:16px;overflow:hidden}
+  #mapEl.nv .dark-tiles{filter:invert(1) hue-rotate(180deg) brightness(.7) contrast(1.1) saturate(0) sepia(1) hue-rotate(62deg) saturate(3.4)}
+  #mapEl.nv::after{content:"";position:absolute;inset:0;z-index:500;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(141,255,122,.05) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+  #mapEl.nv .hm-cluster{background:rgba(141,255,122,.85);color:#031008;border-color:#d5ffcc;box-shadow:0 0 12px rgba(141,255,122,.8)}
+  .hm-me{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--red);box-shadow:0 0 0 6px rgba(255,31,45,.25),0 0 18px rgba(255,31,45,.8)}
+  .near-sum{font:600 13px var(--ui);color:#999;margin:14px 0 2px}
+  .near-sum b{color:#fff}
+  #mapNear .bo-places a{cursor:pointer}
+  .leaflet-popup-content .dist{margin-top:6px;color:#fff;font-weight:700;font-size:13px}
 </style>
 <script type="application/ld+json">
 {
@@ -162,37 +192,34 @@
   <section id="tab-home">
   <h1 class="brandline">Horror Meet <span>the home of The S&eacute;ance: true scary stories told at the table, free horror films, and a map of real horror.</span></h1>
 
-    <a class="home-seance" id="homeSeance" href="seance.html">
-      <div class="hs-img" id="hsImg"><span class="hs-play" aria-hidden="true">&#9654;</span></div>
-      <div class="hs-body">
-        <div class="hs-kick" id="hsKick">&#128367; The S&eacute;ance &middot; a new sitting every week</div>
-        <h2 id="hsTitle">The S&eacute;ance</h2>
-        <p id="hsSum">Horror people sit down at the table in Laurel Canyon and tell the true story they do not tell anywhere else.</p>
-        <span class="btn" id="hsBtn">&#9654; Watch the latest sitting</span>
-      </div>
-    </a>
-    <p class="hint home-under"><a href="seance.html">Every sitting &rarr;</a></p>
-
-    <div class="card home-story"><div class="pad">
-      <h3>Got a true story?</h3>
-      <p class="body-text">Send it in. Every week the hosts pick the best one and read it at the table on The S&eacute;ance. We ask you first, and you can stay anonymous.</p>
-      <div class="home-actions"><a class="btn" href="index.html#feed">Send your story</a></div>
-    </div></div>
-
-    <div class="section-note">Free horror films</div>
-    <div class="home-films" id="homeFilms"></div>
-    <div class="home-actions">
-      <a class="btn" href="index.html#films">The Shelf: indie horror</a>
-      <a class="btn ghost" href="vault.html">The Vault: the classics</a>
-    </div>
-    <p class="hint home-under">Made a horror film? <a href="index.html#films">Put it on the Shelf.</a> It costs nothing, and you keep your own watch link.</p>
-
-    <div class="section-note">The Atlas</div>
-    <a class="card home-atlas" href="index.html#map"><div class="pad">
-      <h3>A map of real horror</h3>
-      <p class="body-text"><span id="homeSpotsN">2,300+</span> filming locations and haunted places, from Amityville to Elm Street. Find the ones near you.</p>
-      <div class="home-actions"><span class="btn">Open the map</span></div>
+    <!-- BLACKOUT (12/21/26): the newest sitting (or the next premiere) is the whole first screen -->
+    <a class="bo-hero" id="homeSeance" href="seance.html"><span id="hsImg" style="position:absolute;inset:0;background:center/cover no-repeat"></span><div class="in">
+      <div class="bo-lab" id="hsKick">The S&eacute;ance &middot; the latest sitting</div>
+      <h2 id="hsTitle">The S&eacute;ance</h2>
+      <p id="hsSum">Horror people sit down at the table in Laurel Canyon and tell the true story they do not tell anywhere else.</p>
+      <div class="bo-row"><span class="btn" id="hsBtn">&#9654; Watch</span><span class="btn ghost" onclick="event.preventDefault();location.href='seance.html'">Every sitting</span></div>
     </div></a>
+
+    <div class="hscroll bo-chips">
+      <a class="on" href="index.html#home">Tonight</a><a href="seance.html">The S&eacute;ance</a><a href="index.html#films">Free films</a><a href="index.html#map">The Atlas</a><a href="index.html#feed">Your stories</a>
+    </div>
+
+    <div class="bo-h">More sittings <small id="homeSitsN"></small></div>
+    <div class="hscroll" id="homeSits"></div>
+
+    <div class="bo-h">Free tonight <a href="index.html#films">The Shelf &rsaquo;</a></div>
+    <div class="home-films" id="homeFilms"></div>
+    <p class="hint home-under">Made a horror film? <a href="index.html#films">Put it on the Shelf.</a> It costs nothing, and you keep your own watch link. The classics stream free in <a href="vault.html">the Vault</a>.</p>
+
+    <div class="bo-band"><h3>Got a true story?</h3><p>Send it in. Every week the hosts read the best one at the table on The S&eacute;ance. We ask you first, and you can stay anonymous.</p><a class="btn" href="index.html#feed">Send your story</a></div>
+
+    <div class="bo-h">Real horror near you <small><span id="homeSpotsN">2,400+</span> places</small></div>
+    <div class="bo-places" id="homeNear">
+      <a href="index.html#map"><div><b>The Amityville Horror House</b><span>Amityville, New York</span></div><i>Haunt</i></a>
+      <a href="index.html#map"><div><b>Bates Motel set</b><span>Universal backlot &middot; Psycho (1960)</span></div><i>Film</i></a>
+      <a href="index.html#map"><div><b>Eastern State Penitentiary</b><span>Philadelphia, Pennsylvania</span></div><i>Haunt</i></a>
+    </div>
+    <div class="home-actions bo-near"><a class="btn" href="index.html#map" id="homeNearBtn">Show what&rsquo;s near me</a></div>
 
     <p class="home-more">More inside: <a href="index.html#feed">Community</a> <span>(sightings, the board, the basement, meetups, the crew, the estate sale)</span> &middot; <a href="index.html#news">News Wire</a></p>
 
@@ -231,7 +258,7 @@
         </div>
       </div>
       <div id="composerAnon">
-        <h3 style="margin:0 0 4px;font-family:Georgia,serif;text-transform:none;letter-spacing:0;color:var(--text);font-size:17px">Members can post sightings</h3>
+        <h3 style="margin:0 0 4px;font-family:var(--ui);text-transform:none;letter-spacing:0;color:var(--text);font-size:17px">Members can post sightings</h3>
         <p class="hint" style="margin:0 0 12px">Sign in with your email and password, or claim a handle. Both take under a minute.</p>
         <div class="actions" style="margin:0">
           <a class="btn red" href="signin.html?next=index.html%23feed">Sign in</a>
@@ -373,18 +400,19 @@
 
   <!-- MAP TAB -->
   <section id="tab-map" class="hidden">
-    <div class="section-note">The atlas · where horror actually lives</div>
-    <div class="composer" style="padding:10px 14px;margin-bottom:10px">
-      <div class="row mapsearch"><input id="mapQ" type="search" maxlength="80" placeholder="Search the atlas: Amityville, Overlook, Eastern State..." autocomplete="off"></div>
-      <div id="mapHits" class="hidden"></div>
-      <div id="mapFilters" class="mapfilters"></div>
-      <div class="actions" style="margin:8px 0 0">
-        <button class="btn red" id="mapAddBtn">+ Add a location</button>
-        <span class="hint" id="mapCount"></span>
-      </div>
-      <p class="hint" id="mapAddHint" style="margin:8px 0 0">Members can add spots: filming locations, true-crime and haunted sites. Every submission is reviewed by a human before it appears. Tap any pin for the address, directions, and what the place is worth. <span style="color:#2ecc71">Green pins are on the market right now.</span> Private homes: look from the sidewalk, never knock.</p>
+    <div class="bo-h" style="margin-top:18px">The Atlas <small id="mapCount"></small></div>
+    <div class="row mapsearch" style="margin:0 0 8px"><input id="mapQ" type="search" maxlength="80" placeholder="Search the Atlas: Amityville, Overlook, Eastern State..." autocomplete="off"></div>
+    <div id="mapHits" class="hidden"></div>
+    <div id="mapFilters" class="mapfilters" style="margin:0 0 10px"></div>
+    <div class="atlas-top">
+      <button class="btn" id="mapMeBtn" type="button">&#9678; Near me</button>
+      <button class="btn ghost" id="mapNvBtn" type="button">Night vision</button>
+      <button class="btn ghost" id="mapAddBtn" type="button">+ Add</button>
     </div>
     <div id="mapEl"></div>
+    <div class="near-sum" id="nearSum"></div>
+    <div class="bo-places" id="mapNear"></div>
+    <p class="hint" id="mapAddHint" style="margin:14px 0 0">Tap any pin for the address, directions, how far it is from you, and what the place is worth. <span style="color:#2ecc71">Green pins are on the market right now.</span> Members can add spots: filming locations, true-crime and haunted sites, each reviewed by a human first. Private homes: look from the sidewalk, never knock.</p>
     <div class="composer hidden" id="spotForm" style="margin-top:10px">
       <h3>New location</h3>
       <p class="hint" id="spotCoords" style="margin:0 0 8px"></p>
@@ -413,14 +441,14 @@
 
 <div id="doorFx"><div class="frame"><div class="panel"></div></div></div>
 <div id="authFix" class="hidden" style="position:fixed;left:0;right:0;bottom:0;z-index:60;background:#1c0d10;border-top:3px solid var(--red);padding:14px 16px;max-width:640px;margin:0 auto;box-shadow:0 -8px 24px rgba(0,0,0,.6)">
-  <div style="font-family:'Rye',Georgia,serif;color:var(--red);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px">That link didn't work</div>
+  <div style="font-family:var(--ui);color:var(--red);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px">That link didn't work</div>
   <p class="hint" id="authFixWhy" style="margin:0 0 10px">Your confirmation link was already used or it expired. Put your email in and we'll send a fresh one.</p>
   <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><input id="authFixEmail" type="email" placeholder="you@email.com" autocomplete="email" style="flex:1;min-width:180px"><button class="btn red" id="authFixSend">Send a new link</button></div>
   <div class="actions" style="margin-top:8px"><span class="hint"><span id="authFixClose" style="color:var(--red);cursor:pointer">Close</span> · Still stuck? <a href="mailto:hello@horrormeet.com">Email the house</a> and he'll let you in by hand.</span></div>
 </div>
 <div class="toast" id="toast"></div>
-<script type="module" src="app.js?v=36"></script>
-<script defer src="nav.js?v=12"></script>
+<script type="module" src="app.js?v=37"></script>
+<script defer src="nav.js?v=13"></script>
 <script type="module" src="live.js?v=9"></script>
 </body>
 </html>
