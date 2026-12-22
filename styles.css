@@ -522,7 +522,7 @@ nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs .tab,.tab,.tabs .tab:nth-child(n),.tabs .tab.active:nth-child(n){flex:none;border:1px solid #2a2a2a!important;border-radius:999px;background:transparent;color:#aaa;
   font-family:var(--ui);font-size:13.5px;font-weight:600;letter-spacing:.01em;padding:9px 16px;transform:none;box-shadow:none;clip-path:none;text-transform:none}
 .tab::before,.tab::after,.tab.active::before,.guides a::after,.section-note::after,.tagline-bar::after,.tagline-bar .inner::after{display:none!important;content:none!important}
-.tab span,.tab.active span{transform:none;text-shadow:none;letter-spacing:inherit;font:inherit}
+.tab span,.tab.active span{transform:none;text-shadow:none;letter-spacing:inherit;font:inherit;display:inline;background:none;border:none;margin:0;padding:0;max-width:none;color:inherit}
 nav.tabs .tab.active,.tab.active,.tabs .tab.active:nth-child(n){background:#f5f5f5;color:#000;border-color:#f5f5f5!important}
 .tab:hover{color:#fff;border-color:#555!important}
 .guides{gap:6px;padding:0 16px 12px;border:none;background:none}
