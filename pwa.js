@@ -37,6 +37,7 @@
       '<p style="color:#b8b8b8;margin:14px 0 30px;max-width:330px">The haunted places near you, true stories at The S\u00e9ance table, free horror films, and the people who love all of it.</p>' +
       '<a href="/join.html?ref=app-door" style="display:block;width:100%;max-width:330px;background:#ff1f2d;color:#fff;font-weight:700;font-size:17px;padding:15px 0;border-radius:999px;text-decoration:none">Create a free account</a>' +
       '<a href="/signin.html" style="display:block;width:100%;max-width:330px;margin-top:12px;background:#1c1c1c;color:#fff;font-weight:700;font-size:17px;padding:15px 0;border-radius:999px;text-decoration:none">I have an account</a>' +
+      '<p style="color:#b8b8b8;font-size:14px;margin:14px 0 0;max-width:330px">Already joined on horrormeet.com? It is the same account. Just sign in.</p>' +
       '<p style="color:#777;font-size:12.5px;margin:26px 0 0">Free. No ads. By joining you agree to the <a href="/terms.html" style="color:#aaa">terms</a> and <a href="/privacy.html" style="color:#aaa">privacy policy</a>.</p>';
     d.documentElement.style.overflow = 'hidden';
     (d.body || d.documentElement).appendChild(el);
