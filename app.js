@@ -151,7 +151,6 @@ document.querySelectorAll('.tab').forEach((t) =>
       for (const name of ['home', 'feed', 'board', 'films', 'news', 'map', 'meetups', 'me']) {
         $('tab-' + name).classList.toggle('hidden', t.dataset.tab !== name);
       }
-      if (t.dataset.tab === 'board') loadThreads();
       if (t.dataset.tab === 'films') loadFilms();
       if (t.dataset.tab === 'news') loadNews();
       if (t.dataset.tab === 'map') loadMap();
@@ -581,26 +580,59 @@ async function resizeImage(file, maxW = 1280) {
   return new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.85));
 }
 
+/* one composer for the one feed (12/23/26). A true story goes to a human first and can be read
+   on The Séance; talk posts at once. */
+let postKind = 'story';
+function paintPostKind() {
+  const story = postKind === 'story';
+  document.querySelectorAll('#postKind .roomChip').forEach((b) => b.classList.toggle('on', b.dataset.kind === postKind));
+  if ($('postKindHint')) $('postKindHint').innerHTML = story
+    ? '🕯️ <b style="color:var(--red)">Read on The Séance:</b> every week the hosts pick the best true story and read it at the table. Send yours by Sunday. We ask you first, and you can stay anonymous.'
+    : 'A film you just watched, a place you want to visit, a question for the room. It posts right away.';
+  if ($('postTitle')) $('postTitle').placeholder = story ? 'Title. Where and what.' : 'Topic. What are we talking about.';
+  if ($('postBody')) $('postBody').placeholder = story ? 'What happened. Be specific.' : 'Say it.';
+  $('postPhotoRow')?.classList.toggle('hidden', !story);
+  if ($('postBtn')) $('postBtn').textContent = story ? 'Send it in' : 'Post';
+  if ($('postHint')) $('postHint').innerHTML = story
+    ? 'A human reads every story before it appears.'
+    : 'Posts right away. <a href="rules.html">House rules</a> apply.';
+}
+$('postKind')?.addEventListener('click', (e) => {
+  const b = e.target.closest('.roomChip');
+  if (!b) return;
+  postKind = b.dataset.kind;
+  paintPostKind();
+});
+paintPostKind();
+
 $('postBtn')?.addEventListener('click', async () => {
   if (!session) return joinPrompt('post');
   const title = $('postTitle').value.trim();
   const body = $('postBody').value.trim();
-  if (title.length < 3 || !body) return toast('Give it a title and a story.');
+  if (title.length < 3 || !body) return toast(postKind === 'story' ? 'Give it a title and a story.' : 'Give it a topic and a first post.');
   $('postBtn').disabled = true;
-  let photo_url = null;
-  const file = $('postPhoto').files[0];
   try {
-    if (file) {
-      const blob = await resizeImage(file);
-      const path = `${session.user.id}/${Date.now()}.jpg`;
-      const { error: upErr } = await sb.storage.from('sighting-photos').upload(path, blob, { contentType: 'image/jpeg' });
-      if (upErr) throw upErr;
-      photo_url = sb.storage.from('sighting-photos').getPublicUrl(path).data.publicUrl;
+    if (postKind === 'talk') {
+      const { error } = await sb.from('threads').insert({ author: session.user.id, title, body, room_id: null });
+      if (error) throw error;
+      $('postTitle').value = ''; $('postBody').value = '';
+      toast('Posted.');
+      loadFeed();
+    } else {
+      let photo_url = null;
+      const file = $('postPhoto').files[0];
+      if (file) {
+        const blob = await resizeImage(file);
+        const path = `${session.user.id}/${Date.now()}.jpg`;
+        const { error: upErr } = await sb.storage.from('sighting-photos').upload(path, blob, { contentType: 'image/jpeg' });
+        if (upErr) throw upErr;
+        photo_url = sb.storage.from('sighting-photos').getPublicUrl(path).data.publicUrl;
+      }
+      const { error } = await sb.from('sightings').insert({ author: session.user.id, title, body, photo_url });
+      if (error) throw error;
+      $('postTitle').value = ''; $('postBody').value = ''; $('postPhoto').value = '';
+      toast('Sent in. A human reads it first, then it goes up.', 3600);
     }
-    const { error } = await sb.from('sightings').insert({ author: session.user.id, title, body, photo_url });
-    if (error) throw error;
-    $('postTitle').value = ''; $('postBody').value = ''; $('postPhoto').value = '';
-    toast('Submitted. A human will review it. The mods keep the walls.');
   } catch (e) {
     toast(e.message || 'Post failed.');
   }
@@ -608,67 +640,101 @@ $('postBtn')?.addEventListener('click', async () => {
 });
 
 /* ---------- feed ---------- */
+/* one feed (12/23/26): approved true stories, talk from every old board room, and the questions
+   members sent for the next guest, newest first. Pinned posts stay on top. */
 async function loadFeed() {
-  const { data, error } = await sb
-    .from('sightings')
-    .select('id,title,body,photo_url,status,created_at,author,profiles(username)')
-    .eq('status', 'approved')
-    .order('created_at', { ascending: false })
-    .limit(50);
   const feed = $('feed');
-  if (error) { feed.innerHTML = `<div class="empty">Signal lost. Refresh.</div>`; return; }
+  if (!feed) return;
+  const [st, th, qu] = await Promise.all([
+    sb.from('sightings').select('id,title,body,photo_url,pinned,read_on_show_at,created_at,author,profiles(username)')
+      .eq('status', 'approved').order('created_at', { ascending: false }).limit(50),
+    sb.from('threads').select('id,author,title,body,created_at,pinned,profiles(username)')
+      .eq('status', 'approved').order('created_at', { ascending: false }).limit(50),
+    sb.from('guest_questions').select('id,author,body,picked,created_at,profiles(username)')
+      .eq('status', 'approved').order('created_at', { ascending: false }).limit(30),
+  ]);
+  if (st.error && th.error) { feed.innerHTML = `<div class="empty">Signal lost. Refresh.</div>`; return; }
   const blocked = await blockedIds(sb);
-  const rows = data.filter((s) => !blocked.has(s.author));
-  if (!rows.length) { feed.innerHTML = `<div class="empty">No approved sightings yet. Be the first thing on this board.</div>`; return; }
+  const rows = [
+    ...(st.data || []).map((r) => ({ ...r, kind: 'story' })),
+    ...(th.data || []).map((r) => ({ ...r, kind: 'talk' })),
+    ...(qu.data || []).map((r) => ({ ...r, kind: 'q' })),
+  ].filter((r) => !blocked.has(r.author))
+    .sort((a, b) => (Number(!!b.pinned) - Number(!!a.pinned)) || (new Date(b.created_at) - new Date(a.created_at)));
+  if (!rows.length) { feed.innerHTML = `<div class="empty">Nothing here yet. Be the first thing in the feed.</div>`; return; }
   const meId = session?.user?.id;
-  feed.innerHTML = rows.map((s) => `
-    <article class="card" data-id="${s.id}">
+  const tag = (t, red) => `<span style="font:700 10px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:${red ? 'var(--red)' : '#8a8a8a'};margin-right:8px">${t}</span>`;
+  const blockBtn = (r) => (r.author && r.author !== meId ? `<button class="m-block" data-author="${r.author}" data-uname="${esc(r.profiles?.username || '')}">Block</button>` : '');
+  feed.innerHTML = rows.map((r) => {
+    const head = `<div class="post-head">${r.pinned ? '📌 ' : ''}`;
+    const who = `<span class="u">@${esc(r.profiles?.username || 'anonymous')}</span> · ${timeAgo(r.created_at)}</div>`;
+    if (r.kind === 'q') return `
+    <article class="card" data-kind="q" data-id="${r.id}">
       <div class="pad">
-        <div class="post-head"><span class="u">@${esc(s.profiles?.username || 'anonymous')}</span> · ${timeAgo(s.created_at)}</div>
-        <h3>${esc(s.title)}</h3>
-        <p class="body-text">${esc(s.body)}</p>
+        ${head}${tag('Asked the next guest', true)}${r.picked ? tag('Asked at the table', true) : ''}${who}
+        <p class="body-text" style="font-size:17px">${esc(r.body)}</p>
       </div>
-      ${s.photo_url ? (/\.(mp4|mov|webm)(\?|$)/i.test(s.photo_url)
-        ? `<video class="photo" src="${esc(s.photo_url)}" controls playsinline preload="metadata" style="width:100%"></video>`
-        : `<img class="photo" src="${esc(s.photo_url)}" alt="sighting photo" loading="lazy">`) : ''}
+      <div class="card-actions">${blockBtn(r)}</div>
+    </article>`;
+    const story = r.kind === 'story';
+    return `
+    <article class="card" data-kind="${r.kind}" data-id="${r.id}">
+      <div class="pad">
+        ${head}${tag(story ? 'True story' : 'Talk', false)}${story && r.read_on_show_at ? tag('Read on The Séance', true) : ''}${who}
+        <h3>${esc(r.title)}</h3>
+        <p class="body-text">${esc(r.body)}</p>
+      </div>
+      ${story && r.photo_url ? (/\.(mp4|mov|webm)(\?|$)/i.test(r.photo_url)
+        ? `<video class="photo" src="${esc(r.photo_url)}" controls playsinline preload="metadata" style="width:100%"></video>`
+        : `<img class="photo" src="${esc(r.photo_url)}" alt="photo sent with the story" loading="lazy">`) : ''}
       <div class="card-actions">
-        <button class="c-toggle">💬 Comments</button>
+        <button class="c-toggle">💬 ${story ? 'Comments' : 'Replies'}</button>
         <button class="c-report">Report</button>
-        ${s.author && s.author !== meId ? `<button class="m-block" data-author="${s.author}" data-uname="${esc(s.profiles?.username || '')}">Block</button>` : ''}
+        ${blockBtn(r)}
       </div>
       <div class="comments">
-        <div class="c-list"><span class="hint">Loading...</span></div>
-        <div class="comment-form"><input maxlength="1000" placeholder="Say something (nice)"><button>Send</button></div>
+        <div class="${story ? 'c-list' : 't-list'}"><span class="hint">Loading...</span></div>
+        <div class="comment-form"><input maxlength="${story ? 1000 : 2000}" placeholder="${story ? 'Say something (nice)' : 'Reply'}"><button>Send</button></div>
       </div>
-    </article>`).join('');
+    </article>`;
+  }).join('');
 
   feed.querySelectorAll('.card').forEach((card) => {
     const id = card.dataset.id;
-    card.querySelector('.c-toggle').addEventListener('click', async () => {
+    const kind = card.dataset.kind;
+    if (kind === 'q') return;
+    const story = kind === 'story';
+    const reload = () => (story ? loadComments(id, card) : loadReplies(id, card));
+    card.querySelector('.c-toggle').addEventListener('click', () => {
       const box = card.querySelector('.comments');
       box.classList.toggle('open');
-      if (box.classList.contains('open')) loadComments(id, card);
+      if (box.classList.contains('open')) reload();
     });
     card.querySelector('.c-report').addEventListener('click', async () => {
       if (!session) return joinPrompt('report');
       const reason = prompt('What is wrong with this post?');
       if (reason === null) return;
-      await sb.from('reports').insert({ target_type: 'sighting', target_id: Number(id), reporter: session.user.id, reason });
+      await sb.from('reports').insert({ target_type: story ? 'sighting' : 'thread', target_id: Number(id), reporter: session.user.id, reason });
       toast('Reported. Thank you for keeping the walls.');
     });
     const form = card.querySelector('.comment-form');
-    form.querySelector('button').addEventListener('click', async () => {
-      if (!session) return joinPrompt('comment');
+    const sendIt = async () => {
+      if (!session) return joinPrompt(story ? 'comment' : 'reply');
       const input = form.querySelector('input');
       const body = input.value.trim();
       if (!body) return;
-      const { error } = await sb.from('comments').insert({ sighting_id: Number(id), author: session.user.id, body });
+      const { error } = story
+        ? await sb.from('comments').insert({ sighting_id: Number(id), author: session.user.id, body })
+        : await sb.from('thread_replies').insert({ thread_id: Number(id), author: session.user.id, body });
       if (error) return toast(error.message);
       input.value = '';
-      loadComments(id, card);
-    });
+      reload();
+    };
+    form.querySelector('button').addEventListener('click', sendIt);
+    form.querySelector('input').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendIt(); });
   });
 }
+window.addEventListener('hm-question-sent', () => loadFeed());
 
 async function loadComments(id, card) {
   const { data } = await sb
@@ -725,7 +791,7 @@ async function loadEvents() {
       <div style="flex:1">
         <h3>${esc(ev.title)}</h3>
         <div class="where">${esc([ev.venue, ev.city].filter(Boolean).join(' · '))} · ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</div>
-        <div class="going">${count ?? 0} going${ev.link ? ` · <a href="${esc(ev.link)}" target="_blank" rel="noopener">details</a>` : ''}</div>
+        <div class="going">${(count ?? 0) >= 100 ? count + ' going' : 'Open to every member'}${ev.link ? ` · <a href="${esc(ev.link)}" target="_blank" rel="noopener">details</a>` : ''}</div>
         ${(ev.kind || 'meetup') !== 'meetup' ? (ev.captain
           ? `<div class="hint" style="margin-top:4px">🧭 HorrorMeet captain: <b>@${esc(ev.captain)}</b>. Talk to them about going.</div>`
           : `<div class="hint" style="margin-top:4px">🧭 No captain yet. Claim it on the board.</div>`) : ''}
@@ -769,102 +835,8 @@ function renderPastEvents(box, past, months) {
   }
 }
 
-/* ---------- community board ---------- */
-$('threadBtn')?.addEventListener('click', async () => {
-  if (!session) return joinPrompt('thread');
-  const title = $('threadTitle').value.trim();
-  const body = $('threadBody').value.trim();
-  if (title.length < 3 || !body) return toast('Give it a topic and a first post.');
-  $('threadBtn').disabled = true;
-  const { error } = await sb.from('threads').insert({ author: session.user.id, title, body, room_id: currentRoom });
-  $('threadBtn').disabled = false;
-  if (error) return toast(error.message);
-  $('threadTitle').value = ''; $('threadBody').value = '';
-  toast('Thread posted.');
-  loadThreads();
-});
-
-let currentRoom = null;
-let roomsCache = null;
-async function renderRoomBar() {
-  const bar = $('roomBar');
-  if (!bar) return;
-  if (!roomsCache) {
-    const { data } = await sb.from('rooms').select('id,name').eq('status', 'active').order('created_at');
-    roomsCache = data || [];
-  }
-  const chip = (id, name) => `<button class="roomChip${(currentRoom === id) ? ' on' : ''}" data-room="${id ?? ''}">${name}</button>`;
-  bar.innerHTML = chip(null, 'General') + roomsCache.map((r) => chip(r.id, esc(r.name))).join('');
-}
-$('roomBar')?.addEventListener('click', (e) => {
-  const b = e.target.closest('.roomChip');
-  if (!b) return;
-  currentRoom = b.dataset.room ? Number(b.dataset.room) : null;
-  renderRoomBar();
-  loadThreads();
-});
-async function loadThreads() {
-  renderRoomBar();
-  let q = sb
-    .from('threads')
-    .select('id,author,title,body,created_at,pinned,room_id,profiles(username)')
-    .eq('status', 'approved');
-  q = currentRoom === null ? q.is('room_id', null) : q.eq('room_id', currentRoom);
-  const { data, error } = await q
-    .order('pinned', { ascending: false })
-    .order('created_at', { ascending: false })
-    .limit(50);
-  const box = $('threads');
-  if (error) { box.innerHTML = `<div class="empty">Signal lost. Refresh.</div>`; return; }
-  const blocked = await blockedIds(sb);
-  const rows = data.filter((t) => !blocked.has(t.author));
-  if (!rows.length) { box.innerHTML = `<div class="empty">${currentRoom === null ? 'No threads yet. Start the first conversation.' : 'This room is empty and waiting. First one to post owns the couch.'}</div>`; return; }
-  const meId = session?.user?.id;
-  box.innerHTML = rows.map((t) => `
-    <article class="card" data-tid="${t.id}">
-      <div class="pad">
-        <div class="post-head">${t.pinned ? '📌 ' : ''}<span class="u">@${esc(t.profiles?.username || 'anonymous')}</span> · ${timeAgo(t.created_at)}</div>
-        <h3>${esc(t.title)}</h3>
-        <p class="body-text">${esc(t.body)}</p>
-      </div>
-      <div class="card-actions">
-        <button class="t-toggle">💬 Replies</button>
-        <button class="t-report">Report</button>
-        ${t.author && t.author !== meId ? `<button class="m-block" data-author="${t.author}" data-uname="${esc(t.profiles?.username || '')}">Block</button>` : ''}
-      </div>
-      <div class="comments">
-        <div class="t-list"><span class="hint">Loading...</span></div>
-        <div class="comment-form"><input maxlength="2000" placeholder="Reply"><button>Send</button></div>
-      </div>
-    </article>`).join('');
-
-  box.querySelectorAll('.card').forEach((card) => {
-    const id = card.dataset.tid;
-    card.querySelector('.t-toggle').addEventListener('click', () => {
-      const c = card.querySelector('.comments');
-      c.classList.toggle('open');
-      if (c.classList.contains('open')) loadReplies(id, card);
-    });
-    card.querySelector('.t-report').addEventListener('click', async () => {
-      if (!session) return joinPrompt('report');
-      const reason = prompt('What is wrong with this thread?');
-      if (reason === null) return;
-      await sb.from('reports').insert({ target_type: 'thread', target_id: Number(id), reporter: session.user.id, reason });
-      toast('Reported. Thank you for keeping the walls.');
-    });
-    const form = card.querySelector('.comment-form');
-    form.querySelector('button').addEventListener('click', async () => {
-      if (!session) return joinPrompt('reply');
-      const input = form.querySelector('input');
-      const body = input.value.trim();
-      if (!body) return;
-      const { error } = await sb.from('thread_replies').insert({ thread_id: Number(id), author: session.user.id, body });
-      if (error) return toast(error.message);
-      input.value = '';
-      loadReplies(id, card);
-    });
-  });
-}
+/* ---------- talk replies (the board folded into the feed, 12/23/26) ---------- */
+function loadThreads() { return loadFeed(); }
 
 async function loadReplies(id, card) {
   const { data } = await sb
@@ -980,13 +952,13 @@ async function loadFilms() {
         const mine = session ? rs.find((r) => r.user_id === session.user.id)?.rating : null;
         let stones = '';
         for (let i = 1; i <= 5; i++) stones += `<span class="stone" data-v="${i}" style="cursor:${session ? 'pointer' : 'default'};opacity:${i <= Math.round(avg) ? 1 : 0.3}">🪦</span>`;
-        return stones + ` <span>${rs.length ? avg.toFixed(1) + ' · ' + rs.length + ' rating' + (rs.length > 1 ? 's' : '') : 'unrated'}${mine ? ' · yours: ' + mine : ''}</span>`;
+        return stones + ` <span>${rs.length >= 100 ? avg.toFixed(1) + ' · ' + rs.length + ' ratings' : (mine ? '' : 'tap to rate')}${mine ? (rs.length >= 100 ? ' · ' : '') + 'yours: ' + mine : ''}</span>`;
       })()}</div>
         <div class="admin-row">
           <a class="btn watchBtn" data-film="${f.id}" href="${esc(f.watch_url)}" target="_blank" rel="noopener">▶ Watch</a>
           ${f.trailer_url ? `<a class="btn ghost trailerBtn" href="${esc(f.trailer_url)}" target="_blank" rel="noopener">Trailer</a>` : ''}
           ${f.profiles?.dm_open && f.profiles?.username && (!session || session.user.id !== f.submitter) ? `<a class="btn ghost" href="letters.html?to=${encodeURIComponent(f.profiles.username)}">\u2709 Write to the filmmaker</a>` : ''}
-          <span class="hint watchcount" style="align-self:center;color:var(--white);font-weight:600">👁 HorrorMeet has sent ${f.watch_clicks || 0} viewer${(f.watch_clicks || 0) === 1 ? '' : 's'}</span>
+${(f.watch_clicks || 0) >= 100 ? `          <span class="hint watchcount" style="align-self:center;color:var(--white);font-weight:600">👁 HorrorMeet has sent ${f.watch_clicks || 0} viewer${(f.watch_clicks || 0) === 1 ? '' : 's'}</span>` : ''}
         </div>
         ${socialLinks(f)}${(f.social_clicks || 0) ? `<div class="hint" style="margin-top:2px">${f.social_clicks} visit${f.social_clicks === 1 ? '' : 's'} sent to the filmmaker's socials</div>` : ''}
       </div>
@@ -1138,10 +1110,13 @@ async function loadMe() {
     ${myProfile?.short_film_url ? `<div class="hint" style="margin-top:8px">Short film pick: <a href="${esc(myProfile.short_film_url)}" target="_blank" rel="noopener">watch</a></div>` : ''}
     ${myProfile?.website_url ? `<div class="hint">Site: <a href="${esc(myProfile.website_url)}" target="_blank" rel="noopener">${esc(myProfile.website_url)}</a></div>` : ''}`;
   $('logoutBtn').onclick = async () => {
-    await sb.auth.signOut();
+    /* this device only: signing out of the app should not sign the website out, or the other way round */
+    await sb.auth.signOut({ scope: 'local' });
+    /* inside the app nothing is open to a signed-out visitor, so go straight to the sign-in screen (12/23/26) */
+    if (document.documentElement.classList.contains('hm-app')) { location.href = 'signin.html?out=1'; return; }
     await refreshSession();
     toast('Logged out. Sleep with the lights on.');
-    location.hash = '#feed';
+    location.hash = '#home';
   };
   $('meEditorWrap')?.classList.remove('hidden');
   $('meDeleteWrap')?.classList.remove('hidden');
@@ -1187,14 +1162,14 @@ document.addEventListener('click', async (e) => {
     if (!session) return joinPrompt('report');
     if (!(await blockMember(sb, blk.dataset.author, blk.dataset.uname))) return;
     toast('Blocked. You will not see @' + (blk.dataset.uname || 'them') + ' again.');
-    loadFeed(); loadThreads(); loadFilms(); loadMyBlocked();
+    loadFeed(); loadFilms(); loadMyBlocked();
     return;
   }
   const un = e.target.closest('.m-unblock');
   if (un) {
     if (!(await unblockMember(sb, un.dataset.user))) return;
     toast('Unblocked @' + (un.dataset.uname || 'them') + '.');
-    loadFeed(); loadThreads(); loadFilms(); loadMyBlocked();
+    loadFeed(); loadFilms(); loadMyBlocked();
     return;
   }
   const rp = e.target.closest('.m-report');
@@ -1299,7 +1274,7 @@ loadAlmanac();
     const order = rows.filter((x) => at(x) <= now).sort((x, y) => at(x) - at(y));
     sb2.innerHTML = rest.map((x) => `<a class="bo-ep" href="seance.html#sit-${x.id}"><div style="background-image:url('https://i.ytimg.com/vi/${encodeURIComponent(x.youtube_id)}/hqdefault.jpg')"></div>`
       + `<b>${esc(x.guest)}</b><span>Sitting ${order.indexOf(x) + 1}${x.guest_role ? ' \u00b7 ' + esc(x.guest_role) : ''}</span></a>`).join('');
-    if ($('homeSitsN')) $('homeSitsN').textContent = order.length + ' so far';
+    if ($('homeSitsN')) $('homeSitsN').textContent = order.length >= 100 ? order.length + ' so far' : 'a new one every Tuesday';
   }
 
   /* posters off the Shelf, numbered */
@@ -1318,10 +1293,11 @@ loadAlmanac();
   const st = $('homeStats');
   if (st) {
     st.textContent = [
-      sit.count ? pl(sit.count, 'sitting') + ' of The Séance' : null,
-      films.count ? pl(films.count, 'indie film') + ' on the Shelf' : null,
-      vault.count ? pl(vault.count, 'free classic') + ' in the Vault' : null,
-      spots.count ? pl(spots.count, 'place') + ' on the Atlas' : null,
+      /* a count under 100 reads as an empty room, so it is said in words instead (12/23/26) */
+      sit.count >= 100 ? pl(sit.count, 'sitting') + ' of The Séance' : 'a new sitting of The Séance every Tuesday',
+      films.count >= 100 ? pl(films.count, 'indie film') + ' on the Shelf' : 'indie films on the Shelf',
+      vault.count >= 100 ? pl(vault.count, 'free classic') + ' in the Vault' : null,
+      spots.count >= 100 ? pl(spots.count, 'place') + ' on the Atlas' : null,
       'founded 2026, Laurel Canyon',
     ].filter(Boolean).join(' \u00b7 ');
   }
@@ -1446,11 +1422,12 @@ document.addEventListener('click', (e) => {
 
 /* tree nav: rooms are hash links, hashchange opens the tab */
 function openTabByHash() {
-  const name = (location.hash || '#home').slice(1);
+  let name = (location.hash || '#home').slice(1);
+  /* the board is part of the feed now: old #board links land on the feed */
+  if (name === 'board') { history.replaceState(null, '', '#feed'); name = 'feed'; window.dispatchEvent(new HashChangeEvent('hashchange')); return; }
   const valid = ['home', 'feed', 'board', 'films', 'news', 'map', 'meetups', 'me'];
   if (!valid.includes(name)) return;
   for (const n of valid) $('tab-' + n)?.classList.toggle('hidden', n !== name);
-  if (name === 'board') loadThreads();
   if (name === 'films') loadFilms();
   if (name === 'news') loadNews();
   if (name === 'map') loadMap();

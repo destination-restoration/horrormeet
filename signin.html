@@ -59,8 +59,11 @@
   <p class="join-sub">Your email and your password. That is the whole key.</p>
 
   <div class="card"><div class="pad" id="step1">
+    <div data-hm-sso="signin"></div>
     <label>Email</label>
     <input id="sEmail" type="email" placeholder="you@email.com" autocomplete="email" autocapitalize="off" spellcheck="false">
+
+    <label class="hint" style="display:flex;align-items:center;gap:6px;margin:8px 0 0;cursor:pointer;text-transform:none;letter-spacing:0;font-family:var(--ui);color:var(--dim);font-size:13px"><input type="checkbox" id="sRemember" checked style="width:auto;margin:0"> Remember my email on this device</label>
 
     <label>Password</label>
     <input id="sPassword" type="password" placeholder="your password" autocomplete="current-password">
@@ -105,6 +108,8 @@
 <div class="toast" id="toast"></div>
 <script type="module">
 import { sb, toast } from './app-core.js';
+import { bloodDrip } from './blood.js?v=1';
+import './sso.js?v=1';
 const $ = (id) => document.getElementById(id);
 
 function nextUrl() {
@@ -135,17 +140,24 @@ async function signIn() {
       if (error.message.includes('not confirmed')) { $('sResend').classList.remove('hidden'); return note('Your email is not confirmed yet. Open the confirmation email from Horror Meet (check spam), tap the link inside, then come back here and sign in.'); }
       return toast(error.message);
     }
+    /* remember the email for next time, so a member who signs out does not type it again (12/23/26) */
+    try { if ($('sRemember').checked) localStorage.setItem('hm_last_email', email); else localStorage.removeItem('hm_last_email'); } catch (_) {}
     $('step1').classList.add('hidden');
     $('step2').classList.remove('hidden');
-    toast('Welcome back.');
-    setTimeout(() => { location.href = nextUrl(); }, 900);
+    /* blood runs down the screen, then the house opens */
+    await bloodDrip();
+    location.href = nextUrl();
   } catch (err) { $('sGo').disabled = false; toast('Something broke: ' + (err?.message || err)); console.error(err); }
 }
 $('sGo').addEventListener('click', signIn);
 for (const id of ['sEmail', 'sPassword']) $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') signIn(); });
 
 function note(msg) { const n = $('sNote'); n.textContent = msg; n.classList.remove('hidden'); }
-try { const e = sessionStorage.getItem('hm_email'); if (e && !$('sEmail').value) $('sEmail').value = e; } catch (_) {}
+try {
+  const e = sessionStorage.getItem('hm_email') || localStorage.getItem('hm_last_email');
+  if (e && !$('sEmail').value) { $('sEmail').value = e; setTimeout(() => $('sPassword').focus(), 50); }
+} catch (_) {}
+if (new URLSearchParams(location.search).get('out')) toast('Signed out. Sleep with the lights on.', 3200);
 
 let forgotAt = 0;
 $('sForgot').addEventListener('click', async () => {
@@ -216,7 +228,7 @@ $('rPassword').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveN
   }
 })();
 </script>
-<script defer src="nav.js?v=13"></script>
-<script type="module" src="live.js?v=9"></script>
+<script defer src="nav.js?v=14"></script>
+<script type="module" src="live.js?v=10"></script>
 </body>
 </html>

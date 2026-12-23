@@ -57,6 +57,7 @@
   <p class="join-sub">Claim your handle, pick a password and you're in. Already a member? <a href="index.html">Sign in here</a>.</p>
 
   <div class="card"><div class="pad" id="step1">
+    <div data-hm-sso="join"></div>
     <label>Username</label>
     <input id="jUsername" maxlength="24" placeholder="3-24 letters, numbers, underscores" autocomplete="off">
     <div class="avail" id="jAvail"></div>
@@ -103,6 +104,8 @@
 <div class="toast" id="toast"></div>
 <script type="module">
 import { sb, toast } from './app-core.js';
+import { bloodDrip } from './blood.js?v=1';
+import './sso.js?v=1';
 const $ = (id) => document.getElementById(id);
 const USER_RE = /^[A-Za-z0-9_]{3,24}$/;
 
@@ -163,7 +166,12 @@ $('jSend').addEventListener('click', async () => {
     fav_haunt: $('jHaunt').value.trim() || null
   }));
   /* email confirmation is off (12/23/26): signUp hands back a live session, so go straight in; app.js finishes the profile from hm_join */
-  if (made && made.session) { toast('You are in. Welcome to Horror Meet.'); location.href = 'index.html'; return; }
+  if (made && made.session) {
+    try { localStorage.setItem('hm_last_email', email); } catch (_) {}
+    await bloodDrip();
+    location.href = 'index.html#home';
+    return;
+  }
   $('jEmailEcho').textContent = email;
   $('step1').classList.add('hidden');
   $('step2').classList.remove('hidden');
@@ -184,7 +192,7 @@ $('jReset').addEventListener('click', async () => {
   setTimeout(() => { $('jReset').disabled = false; }, 60000);
 });
 </script>
-<script defer src="nav.js?v=13"></script>
-<script type="module" src="live.js?v=9"></script>
+<script defer src="nav.js?v=14"></script>
+<script type="module" src="live.js?v=10"></script>
 </body>
 </html>

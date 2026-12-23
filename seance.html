@@ -108,6 +108,8 @@
   <div id="sitCount"></div>
   <div id="sittings"></div>
 
+  <div data-hm-week></div>
+
   <div class="tape">SUBMIT A STATEMENT &middot; SUBMIT A STATEMENT &middot; SUBMIT A STATEMENT &middot; SUBMIT A STATEMENT &middot; SUBMIT A STATEMENT</div>
   <div class="sub"><b>Something happened to you?</b><p>File it. Every week the hosts read the best true statement at the table. We ask you first, and your name can stay off the record.</p><a class="btnk" href="index.html#feed">File your statement</a></div>
 
@@ -140,7 +142,7 @@
 </main>
 <script type="module">
 import { sb } from './app-core.js';
-import { initSeanceCounters } from './viewcount.js?v=2';
+import { initSeanceCounters } from './viewcount.js?v=3';
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -220,7 +222,8 @@ const card = (r, i) => {
     + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div><i>' + (upcoming ? 'PREMIERE' : 'ON FILE') + '</i></summary>'
     + '<div class="paper">' + fileBody(r, false) + '</div></details>';
 };
-const count = (n, one, many) => n + ' ' + (n === 1 ? one : many) + ' on the record';
+/* a count under 100 stays hidden (12/23/26) */
+const count = (n, one, many) => (n >= 100 ? n + ' ' + many + ' on the record' : '');
 
 const qaBox = document.getElementById('qas');
 const sitBox = document.getElementById('sittings');
@@ -237,14 +240,14 @@ if (error) {
     .forEach((r, i) => caseNo.set(r.id, 'QA-' + String(i + 1).padStart(2, '0')));
   if (qas.length) {
     document.getElementById('qaCount').textContent = count(qas.length, 'Q&A', 'Q&As');
-    document.getElementById('qaN').textContent = qas.length + ' on file';
+    document.getElementById('qaN').textContent = qas.length >= 100 ? qas.length + ' on file' : 'on file';
     qaBox.innerHTML = qas.map((r) => card(r, 1)).join('');
   } else {
     qaBox.innerHTML = '<div class="rule">First premiere Q&amp;As are being cut now.</div>';
   }
   if (sits.length) {
     document.getElementById('sitCount').textContent = count(sits.length, 'sitting', 'sittings');
-    document.getElementById('cfCount').textContent = sits.length + ' CASES ON FILE';
+    document.getElementById('cfCount').textContent = sits.length >= 100 ? sits.length + ' CASES ON FILE' : 'CASES ON FILE';
     sitBox.innerHTML = sits.map(card).join('');
     /* the cartoon table loops: 12-second seamless silent clips cut from the TV
        loop, numbered by sitting order; they only play while on screen */
@@ -300,7 +303,8 @@ if (/^#(premiere|sit-\d+)$/.test(location.hash)) {
   land(); setTimeout(land, 700);
 }
 </script>
-<script defer src="nav.js?v=13"></script>
-<script type="module" src="live.js?v=9"></script>
+<script defer src="nav.js?v=14"></script>
+<script type="module" src="live.js?v=10"></script>
+<script type="module" src="week.js?v=1"></script>
 </body>
 </html>

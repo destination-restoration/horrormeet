@@ -20,6 +20,16 @@
   <div id="gate" class="card"><div class="pad"><span class="hint">Checking credentials...</span></div></div>
 
   <div id="panel" class="hidden">
+    <div class="section-note">This week at the table</div>
+    <div class="card"><div class="pad">
+      <p class="hint" style="margin:0 0 8px">Who sits down next. Leave the name empty and the site says "the next guest". Only put a name here once the guest is fine with it being public.</p>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><input id="nxGuest" maxlength="120" placeholder="Guest name" style="flex:1;min-width:180px"><input id="nxRole" maxlength="160" placeholder="Who they are, short (psychic medium, director of ...)" style="flex:2;min-width:220px"><button class="btn" id="nxSave">Save</button></div>
+    </div></div>
+    <div class="hint" style="margin:10px 0 6px">Questions sent for the guest, newest first. "Asked" puts the Asked at the table mark on it.</div>
+    <div id="weekQs"><div class="empty">Loading...</div></div>
+    <div class="hint" style="margin:10px 0 6px">True stories that are up. "Read on the show" puts the Read on The S&eacute;ance mark on it. Ask the member first.</div>
+    <div id="weekStories"><div class="empty">Loading...</div></div>
+
     <div class="section-note">Newest members</div>
     <div id="newMembers"><div class="empty">Loading...</div></div>
 
@@ -89,7 +99,7 @@ if (!isAdmin) {
 } else {
   $('gate').classList.add('hidden');
   $('panel').classList.remove('hidden');
-  loadPending(); loadPendingFilms(); loadPendingSpots(); loadReports(); loadModThreads(); loadNewMembers(); loadPendingListings(); loadPendingMorgue(); loadPendingCalls(); loadBrokenLinks();
+  loadWeek(); loadPending(); loadPendingFilms(); loadPendingSpots(); loadReports(); loadModThreads(); loadNewMembers(); loadPendingListings(); loadPendingMorgue(); loadPendingCalls(); loadBrokenLinks();
 (async () => {
   const { data } = await sb.from('profiles').select('username').not('username', 'is', null).order('username');
   document.getElementById('memberList').innerHTML = (data || []).map(p => `<option value="${esc(p.username)}">`).join('');
@@ -217,6 +227,43 @@ $('bBtn').onclick = async () => {
   $('bBadge').value = '';
 };
 
+/* the Tuesday loop (12/23/26): next guest, questions for them, and the story read on the show */
+async function loadWeek() {
+  const [nx, qs, st] = await Promise.all([
+    sb.from('seance_next').select('guest,guest_role').eq('id', 1).maybeSingle(),
+    sb.from('guest_questions').select('id,body,picked,status,week_of,created_at,profiles(username)').order('created_at', { ascending: false }).limit(60),
+    sb.from('sightings').select('id,title,read_on_show_at,created_at,profiles(username)').eq('status', 'approved').order('created_at', { ascending: false }).limit(30),
+  ]);
+  $('nxGuest').value = nx.data?.guest || '';
+  $('nxRole').value = nx.data?.guest_role || '';
+  $('nxSave').onclick = async () => {
+    const { error } = await sb.from('seance_next').update({ guest: $('nxGuest').value.trim() || null, guest_role: $('nxRole').value.trim() || null, updated_at: new Date().toISOString() }).eq('id', 1);
+    toast(error ? error.message : 'Saved. The site shows it now.');
+  };
+  const q = qs.data || [];
+  $('weekQs').innerHTML = q.length ? q.map((r) => `
+    <div class="card" data-id="${r.id}"><div class="pad" style="padding:10px 14px">
+      <div class="post-head"><span class="u">@${esc(r.profiles?.username || '?')}</span> · week closing ${esc(r.week_of)}${r.status !== 'approved' ? ' · REMOVED' : ''}${r.picked ? ' · ASKED AT THE TABLE' : ''}</div>
+      <p class="body-text" style="margin:4px 0 8px">${esc(r.body)}</p>
+      <div class="admin-row"><button class="btn good q-pick">${r.picked ? 'Undo asked' : 'Asked'}</button><button class="btn danger q-rm">${r.status === 'approved' ? 'Remove' : 'Put back'}</button></div>
+    </div></div>`).join('') : `<div class="empty">No questions yet.</div>`;
+  $('weekQs').querySelectorAll('.card').forEach((c) => {
+    const r = q.find((x) => String(x.id) === c.dataset.id);
+    c.querySelector('.q-pick').onclick = async () => { await sb.from('guest_questions').update({ picked: !r.picked }).eq('id', r.id); loadWeek(); };
+    c.querySelector('.q-rm').onclick = async () => { await sb.from('guest_questions').update({ status: r.status === 'approved' ? 'removed' : 'approved' }).eq('id', r.id); loadWeek(); };
+  });
+  const t = st.data || [];
+  $('weekStories').innerHTML = t.length ? t.map((r) => `
+    <div class="card" data-id="${r.id}"><div class="pad" style="padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px"><b>${esc(r.title)}</b> <span class="hint">@${esc(r.profiles?.username || '?')}${r.read_on_show_at ? ' · read on the show' : ''}</span></div>
+      <button class="btn ${r.read_on_show_at ? 'ghost' : 'good'} s-read">${r.read_on_show_at ? 'Undo' : 'Read on the show'}</button>
+    </div></div>`).join('') : `<div class="empty">No stories up yet.</div>`;
+  $('weekStories').querySelectorAll('.card').forEach((c) => {
+    const r = t.find((x) => String(x.id) === c.dataset.id);
+    c.querySelector('.s-read').onclick = async () => { await sb.from('sightings').update({ read_on_show_at: r.read_on_show_at ? null : new Date().toISOString() }).eq('id', r.id); loadWeek(); };
+  });
+}
+
 async function loadPending() {
   const { data } = await sb.from('sightings').select('id,title,body,photo_url,created_at,profiles(username)').eq('status', 'pending').order('created_at');
   $('pending').innerHTML = (data || []).length ? data.map((s) => `
@@ -300,6 +347,6 @@ async function loadModThreads() {
   });
 }
 </script>
-<script defer src="nav.js?v=13"></script>
+<script defer src="nav.js?v=14"></script>
 </body>
 </html>

@@ -9,10 +9,9 @@
       ['The Awards', 'awards.html'], ['The Circuit', 'festivals.html']] },
     { key: 'atlas', label: 'The Atlas', home: 'index.html#map', rooms: [
       ['The Atlas', 'index.html#map'], ['News Wire', 'index.html#news']] },
-    { key: 'community', label: 'Community', home: 'index.html#feed', rooms: [
-      ['Sightings', 'index.html#feed'], ['The Board', 'index.html#board'],
-      ['The Basement', 'basement.html'], ['Meetups', 'index.html#meetups'],
-      ['The Crew', 'crew.html'], ['Estate Sale', 'market.html'], ['The Morgue', 'morgue.html']] }
+    /* 12/23/26: one feed. The seven rooms (sightings, the board, the basement, meetups, the crew,
+       the estate sale, the morgue) are off the nav until a topic outgrows the feed. */
+    { key: 'community', label: 'Community', home: 'index.html#feed' }
   ];
 
   function roomIsCurrent(href) {

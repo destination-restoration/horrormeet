@@ -18,6 +18,8 @@ async function refreshCount() {
 }
 function paint() {
   if (!chip) return;
+  /* a member count under 100 tells a stranger the place is quiet, so it stays hidden until then (12/23/26) */
+  chip.style.display = count >= 100 ? '' : 'none';
   const compact = window.innerWidth < 560;
   chip.innerHTML = compact ? `\u{1F9DF} <b>${count}</b>` : `\u{1F9DF} <b>${count}</b> member${count === 1 ? '' : 's'}`;
 }

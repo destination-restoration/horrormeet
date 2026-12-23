@@ -166,6 +166,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script defer src="/pwa.js?v=1"></script>
+<!-- arriving from the sign-in blood curtain: the page opens red and the red runs off the bottom -->
+<style>html.hm-blood::before{content:'';position:fixed;inset:0;z-index:2147483600;background:#c1121f;animation:hmBloodOut .75s cubic-bezier(.6,.05,.8,.4) .25s forwards}@keyframes hmBloodOut{to{transform:translateY(102%)}}</style>
+<script>try{if(sessionStorage.getItem('hm_blood')){sessionStorage.removeItem('hm_blood');document.documentElement.classList.add('hm-blood');setTimeout(function(){document.documentElement.classList.remove('hm-blood')},1300)}}catch(e){}</script>
 </head>
 <body>
 <header class="app">
@@ -213,7 +216,7 @@
     <div class="home-films" id="homeFilms"></div>
     <p class="hint home-under">Made a horror film? <a href="index.html#films">Put it on the Shelf.</a> It costs nothing, and you keep your own watch link. The classics stream free in <a href="vault.html">the Vault</a>.</p>
 
-    <div class="bo-band"><h3>Got a true story?</h3><p>Send it in. Every week the hosts read the best one at the table on The S&eacute;ance. We ask you first, and you can stay anonymous.</p><a class="btn" href="index.html#feed">Send your story</a></div>
+    <div data-hm-week></div>
 
     <div class="bo-h">Real horror near you <small><span id="homeSpotsN">2,400+</span> places</small></div>
     <div class="bo-places" id="homeNear">
@@ -223,7 +226,7 @@
     </div>
     <div class="home-actions bo-near"><a class="btn" href="index.html#map" id="homeNearBtn">Show what&rsquo;s near me</a></div>
 
-    <p class="home-more">More inside: <a href="index.html#feed">Community</a> <span>(sightings, the board, the basement, meetups, the crew, the estate sale)</span> &middot; <a href="index.html#news">News Wire</a></p>
+    <p class="home-more">More inside: <a href="index.html#feed">The feed</a> <span>(true stories, talk, questions for the guest)</span> &middot; <a href="index.html#news">News Wire</a></p>
 
 
     <div class="card" id="sixNotes" style="margin-top:14px"><div class="pad" style="padding:12px 14px">
@@ -235,49 +238,41 @@
     <p style="margin-top:8px"><a href="join.html"><b>Register now</b></a>: claim your handle, get counted among the first hundred. <span class="hint">The first 100 members carry the Surviving Print badge forever.</span></p>
   </section>
 
-  <!-- FEED TAB -->
+  <!-- FEED TAB (12/23/26): one feed. True stories, talk and questions for the guest all land here. -->
   <section id="tab-feed" class="hidden">
+    <div data-hm-week></div>
     <div class="composer" id="composer">
-      <h3 id="composerTitle">Post a sighting</h3>
-      <p class="hint" style="margin:0 0 10px;color:var(--text)">🕯️ <b style="color:var(--red)">Read on The Séance:</b> every week the hosts pick the best sighting and read it at the table on the show. We ask you first, and you can stay anonymous.</p>
+      <h3 id="composerTitle">Post to the feed</h3>
       <div id="composerAuthed" class="hidden">
+        <div id="postKind" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px">
+          <button type="button" class="roomChip on" data-kind="story">A true story</button>
+          <button type="button" class="roomChip" data-kind="talk">Just talk</button>
+        </div>
+        <p class="hint" id="postKindHint" style="margin:0 0 10px;color:var(--text)"></p>
         <div class="row"><input id="postTitle" maxlength="120" placeholder="Title. Where and what."></div>
-        <div class="row"><textarea id="postBody" rows="4" maxlength="5000" placeholder="What happened. Be specific. The mods keep the walls."></textarea></div>
-        <div class="row"><input id="postPhoto" type="file" accept="image/*"></div>
+        <div class="row"><textarea id="postBody" rows="4" maxlength="5000" placeholder="What happened. Be specific."></textarea></div>
+        <div class="row" id="postPhotoRow"><input id="postPhoto" type="file" accept="image/*"></div>
         <div class="actions">
-          <button class="btn" id="postBtn">Submit for review</button>
-          <span class="hint">Everything is reviewed by a human before it appears.</span>
+          <button class="btn" id="postBtn">Send it in</button>
+          <span class="hint" id="postHint"></span>
         </div>
       </div>
       <div id="composerAnon">
-        <h3 style="margin:0 0 4px;font-family:var(--ui);text-transform:none;letter-spacing:0;color:var(--text);font-size:17px">Members can post sightings</h3>
-        <p class="hint" style="margin:0 0 12px">Sign in with your email and password, or claim a handle. Both take under a minute.</p>
+        <h3 style="margin:0 0 4px;font-family:var(--ui);text-transform:none;letter-spacing:0;color:var(--text);font-size:17px">Members post here</h3>
+        <p class="hint" style="margin:0 0 12px">Sign in, or claim a handle. It takes about 20 seconds.</p>
         <div class="actions" style="margin:0">
           <a class="btn red" href="signin.html?next=index.html%23feed">Sign in</a>
-          <a class="btn" href="join.html">Register</a>
+          <a class="btn" href="join.html?ref=gate-feed">Register</a>
         </div>
       </div>
     </div>
     <div class="card hidden" id="almanac" style="margin-bottom:12px"></div>
-    <div class="section-note">Latest sightings</div>
+    <div class="section-note">The feed</div>
     <div id="feed"><div class="empty">Tuning the antenna...</div></div>
   </section>
 
-  <!-- BOARD TAB -->
-  <section id="tab-board" class="hidden">
-    <div id="roomBar" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px"></div>
-    <div class="composer">
-      <h3>Start a thread</h3>
-      <div id="threadAuthed" class="hidden">
-        <div class="row"><input id="threadTitle" maxlength="120" placeholder="Topic. What are we talking about."></div>
-        <div class="row"><textarea id="threadBody" rows="3" maxlength="5000" placeholder="Say it. The board is live: threads post instantly and the mods can pull anything."></textarea></div>
-        <div class="actions"><button class="btn" id="threadBtn">Post thread</button><span class="hint">Live posting. Behave. <a href="rules.html">House rules</a> apply.</span></div>
-      </div>
-      <div id="threadAnon"><p class="hint" style="margin:0"><a href="join.html?ref=gate-thread">Join free</a> or <a href="signin.html">sign in</a> to post here.</p></div>
-    </div>
-    <div class="section-note">The board</div>
-    <div id="threads"><div class="empty">Loading...</div></div>
-  </section>
+  <!-- the board folded into the feed on 12/23/26; the empty section keeps old #board links working -->
+  <section id="tab-board" class="hidden"></section>
 
   <!-- FILMS TAB -->
   <section id="tab-films" class="hidden">
@@ -443,8 +438,9 @@
   <div class="actions" style="margin-top:8px"><span class="hint"><span id="authFixClose" style="color:var(--red);cursor:pointer">Close</span> · Still stuck? <a href="mailto:hello@horrormeet.com">Email the house</a> and he'll let you in by hand.</span></div>
 </div>
 <div class="toast" id="toast"></div>
-<script type="module" src="app.js?v=42"></script>
-<script defer src="nav.js?v=13"></script>
-<script type="module" src="live.js?v=9"></script>
+<script type="module" src="app.js?v=43"></script>
+<script defer src="nav.js?v=14"></script>
+<script type="module" src="live.js?v=10"></script>
+<script type="module" src="week.js?v=1"></script>
 </body>
 </html>

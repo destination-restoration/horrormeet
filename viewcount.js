@@ -17,9 +17,8 @@ const players = new Map();
 function paint(id) {
   const n = totals.get(id) || 0;
   document.querySelectorAll(`[data-seance-count="${id}"]`).forEach((el) => {
-    el.textContent = n
-      ? `▶ ${n.toLocaleString('en-US')} ${n === 1 ? 'person' : 'people'} watched from HorrorMeet`
-      : '▶ Be the first to watch it from HorrorMeet';
+    /* under 100 the number stays hidden (12/23/26) */
+    el.textContent = n >= 100 ? `▶ ${n.toLocaleString('en-US')} people watched from HorrorMeet` : '';
   });
 }
 

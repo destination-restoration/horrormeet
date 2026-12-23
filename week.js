@@ -1,0 +1,116 @@
+/* This week at the table (12/23/26): the Tuesday loop.
+   Members send a question for the next guest by Sunday night, the best true story gets read on
+   the show, and the new sitting premieres Tuesday at 5 PM Pacific.
+   Drop <div data-hm-week></div> on any page that loads this file. */
+import { sb, toast } from './app-core.js';
+import { blockedIds } from './blocks.js?v=1';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DRAFT = 'hm_q_draft';
+
+/* days until Sunday night, Pacific */
+function closesLine() {
+  const dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(
+    new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'America/Los_Angeles' }).format(new Date()));
+  const d = (7 - dow) % 7;
+  return 'Questions close Sunday at midnight Pacific' + (d === 0 ? ', and that is tonight.' : d === 1 ? ', and that is tomorrow.' : `. ${d} days left.`);
+}
+
+if (!document.getElementById('hmWeekCss')) {
+  const st = document.createElement('style');
+  st.id = 'hmWeekCss';
+  st.textContent = `
+  .wk{margin:26px 0 0;background:#0e0e0e;border:1px solid #1e1e1e;border-radius:16px;padding:20px;color:#f5f5f5}
+  .wk-lab{font:700 11px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin:0 0 10px}
+  .wk h3{font-family:var(--display);font-weight:400;font-size:32px;line-height:1;text-transform:uppercase;margin:0 0 8px;letter-spacing:.02em}
+  .wk p{margin:0 0 12px;color:#bdbdbd;font:400 14.5px/1.45 var(--ui)}
+  .wk-ask{display:flex;gap:8px}
+  .wk-ask input{flex:1;min-width:0;background:#000;border:1px solid #2a2a2a;border-radius:999px;color:#fff;padding:12px 16px;font:400 15px var(--ui)}
+  .wk-ask input:focus{outline:none;border-color:var(--red)}
+  .wk-ask button{background:var(--red);border:0;border-radius:999px;color:#fff;font:700 14px var(--ui);padding:0 18px;cursor:pointer;white-space:nowrap}
+  .wk-ask button:disabled{opacity:.5}
+  .wk-close{font:500 12.5px var(--ui);color:#8a8a8a;margin:10px 0 0}
+  .wk-qs{margin:14px 0 0;display:grid;gap:8px}
+  .wk-q{background:#000;border:1px solid #1c1c1c;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4;color:#e6e6e6}
+  .wk-q b{color:#8a8a8a;font-weight:600;margin-right:6px}
+  .wk-q i{font-style:normal;font:700 10px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-left:8px;white-space:nowrap}
+  .wk-q u{text-decoration:none;float:right;color:#555;font-size:12px;cursor:pointer;margin-left:8px}
+  .wk-steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0 0}
+  .wk-steps a,.wk-steps div{display:block;background:#000;border:1px solid #1c1c1c;border-radius:12px;padding:10px 12px;color:#bdbdbd;font:400 12.5px/1.35 var(--ui)}
+  .wk-steps b{display:block;color:#fff;font:700 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;margin:0 0 4px}
+  .wk-steps a:hover{border-color:var(--red)}
+  .wk-read{margin:14px 0 0;border-left:3px solid var(--red);padding:2px 0 2px 12px;font-size:14px;color:#e6e6e6}
+  .wk-read span{display:block;font:700 10px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin:0 0 3px}
+  @media(max-width:560px){.wk-steps{grid-template-columns:1fr}.wk h3{font-size:28px}}`;
+  document.head.appendChild(st);
+}
+
+async function paint(box) {
+  const [{ data: sess }, nextRes, qRes, readRes, blocked] = await Promise.all([
+    sb.auth.getSession(),
+    sb.from('seance_next').select('guest,guest_role').eq('id', 1).maybeSingle(),
+    sb.from('guest_questions').select('id,author,body,picked,created_at,profiles(username)').eq('status', 'approved')
+      .order('created_at', { ascending: false }).limit(6),
+    sb.from('sightings').select('id,title,profiles(username)').eq('status', 'approved').not('read_on_show_at', 'is', null)
+      .order('read_on_show_at', { ascending: false }).limit(1),
+    blockedIds(sb),
+  ]);
+  const me = sess?.session?.user?.id || null;
+  const next = nextRes.data || {};
+  const qs = (qRes.data || []).filter((q) => !blocked.has(q.author));
+  const read = (readRes.data || [])[0];
+  const who = next.guest ? esc(next.guest) : 'the next guest';
+  let draft = '';
+  try { draft = sessionStorage.getItem(DRAFT) || ''; } catch (_) {}
+
+  box.innerHTML = `<div class="wk">
+    <div class="wk-lab">This week at the table</div>
+    <h3>Ask ${who}</h3>
+    <p>${next.guest ? `${esc(next.guest)}${next.guest_role ? ', ' + esc(next.guest_role) + ',' : ''} sits down at the table next.` : 'A new guest sits down at the table every week.'} Send your question in. The hosts ask the best ones on camera and say who sent them.</p>
+    <div class="wk-ask"><input maxlength="280" placeholder="What do you want to know?" aria-label="Your question for the guest" value="${esc(draft)}"><button type="button">Send</button></div>
+    <div class="wk-close">${closesLine()}</div>
+    ${qs.length ? `<div class="wk-qs">${qs.map((q) => `<div class="wk-q" data-q="${q.id}">${q.author === me ? '<u title="Take my question back">remove</u>' : ''}<b>@${esc(q.profiles?.username || 'member')}</b>${esc(q.body)}${q.picked ? '<i>Asked at the table</i>' : ''}</div>`).join('')}</div>` : ''}
+    ${read ? `<div class="wk-read"><span>Read at the table</span>${esc(read.title)}${read.profiles?.username ? ' <b style="color:#8a8a8a;font-weight:600">@' + esc(read.profiles.username) + '</b>' : ''}</div>` : ''}
+    <div class="wk-steps">
+      <a href="index.html#feed"><b>By Sunday</b>Send a true story. The best one is read at the table. We ask you first.</a>
+      <a href="seance.html"><b>Tuesday, 5 PM Pacific</b>The new sitting premieres. Watch it here with everyone else.</a>
+      <a href="index.html#feed"><b>After</b>Say what you thought in the feed while it is fresh.</a>
+    </div>
+  </div>`;
+
+  const input = box.querySelector('.wk-ask input');
+  const btn = box.querySelector('.wk-ask button');
+  const send = async () => {
+    const body = input.value.trim();
+    if (body.length < 5) return toast('Ask a real question first.');
+    const { data } = await sb.auth.getSession();
+    if (!data?.session) {
+      /* keep the question, get them in, and it is waiting when they land back here */
+      try { sessionStorage.setItem(DRAFT, body); } catch (_) {}
+      location.href = 'join.html?ref=ask-guest';
+      return;
+    }
+    btn.disabled = true;
+    const { error } = await sb.from('guest_questions').insert({ author: data.session.user.id, body });
+    btn.disabled = false;
+    if (error) return toast(/row-level security/i.test(error.message) ? 'Three questions a week is the limit. Make them count.' : error.message);
+    try { sessionStorage.removeItem(DRAFT); } catch (_) {}
+    toast('Sent. If the hosts ask it, you will hear your name.');
+    paintAll();
+    window.dispatchEvent(new CustomEvent('hm-question-sent'));
+  };
+  btn.addEventListener('click', send);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+  box.querySelectorAll('.wk-q u').forEach((x) => x.addEventListener('click', async () => {
+    const id = x.closest('.wk-q').dataset.q;
+    const { error } = await sb.from('guest_questions').delete().eq('id', Number(id));
+    if (error) return toast(error.message);
+    toast('Question removed.');
+    paintAll();
+    window.dispatchEvent(new CustomEvent('hm-question-sent'));
+  }));
+}
+
+function paintAll() { document.querySelectorAll('[data-hm-week]').forEach((b) => paint(b).catch(() => {})); }
+paintAll();
+sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') paintAll(); });
