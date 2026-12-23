@@ -54,7 +54,7 @@
 </header>
 <main class="wrap">
   <div class="join-title">REGISTER</div>
-  <p class="join-sub">Claim your handle, pick a password, confirm one email and you're in. Already a member? <a href="index.html">Sign in here</a>.</p>
+  <p class="join-sub">Claim your handle, pick a password and you're in. Already a member? <a href="index.html">Sign in here</a>.</p>
 
   <div class="card"><div class="pad" id="step1">
     <label>Username</label>
@@ -81,7 +81,7 @@
 
     <div class="actions" style="margin-top:18px">
       <button class="btn" id="jSend">Create my account</button>
-      <span class="hint">One confirmation email to verify it's you.</span>
+      <span class="hint">Takes about 20 seconds.</span>
     </div>
   </div>
 
@@ -162,6 +162,8 @@ $('jSend').addEventListener('click', async () => {
     fav_movie: $('jMovie').value.trim() || null,
     fav_haunt: $('jHaunt').value.trim() || null
   }));
+  /* email confirmation is off (12/23/26): signUp hands back a live session, so go straight in; app.js finishes the profile from hm_join */
+  if (made && made.session) { toast('You are in. Welcome to Horror Meet.'); location.href = 'index.html'; return; }
   $('jEmailEcho').textContent = email;
   $('step1').classList.add('hidden');
   $('step2').classList.remove('hidden');
