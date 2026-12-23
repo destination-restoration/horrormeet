@@ -12,6 +12,59 @@
   var isMobile = isIOS || /Android/.test(ua);
   if (standalone) d.documentElement.classList.add('hm-app');
 
+  /* iPhone/iPad build 4: a video going full screen crashes the app wherever the web view's element
+     full screen is on (iPad): WebKit pulls the web view out of the SwiftUI host and UIKit throws
+     UIViewControllerHierarchyInconsistency. Found by Zac on the iPad, 12/22/26. Until a new build
+     fixes it natively, take full screen away from every embed inside the iOS app. The permission
+     on the frame is what stops it; fs=0 only hides YouTube's button. */
+  (function () {
+    var fsOn = false;
+    try { fsOn = !!(d.fullscreenEnabled || d.webkitFullscreenEnabled); } catch (e) {}
+    if (!w.Capacitor || !fsOn) return;
+    w.hmNoFullscreen = true;
+    try {
+      Element.prototype.requestFullscreen = function () { return Promise.reject(new TypeError('full screen is off in this build')); };
+      Element.prototype.webkitRequestFullscreen = function () {};
+      Element.prototype.webkitRequestFullScreen = function () {};
+    } catch (e) {}
+    function fix(f) {
+      if (!f || f.tagName !== 'IFRAME' || f.__hmfs) return;
+      f.__hmfs = 1;
+      var changed = false;
+      ['allowfullscreen', 'webkitallowfullscreen', 'mozallowfullscreen'].forEach(function (a) {
+        if (f.hasAttribute(a)) { f.removeAttribute(a); changed = true; }
+      });
+      var allow = f.getAttribute('allow') || '';
+      if (!/fullscreen\s+'none'/.test(allow)) {
+        var parts = allow.split(';').map(function (x) { return x.trim(); }).filter(function (x) { return x && !/^fullscreen\b/.test(x); });
+        parts.push("fullscreen 'none'");
+        f.setAttribute('allow', parts.join('; '));
+        changed = true;
+      }
+      var src = f.getAttribute('src') || '';
+      if (/youtube(-nocookie)?\.com\/embed\//.test(src) && !/[?&]fs=0\b/.test(src)) {
+        src += (src.indexOf('?') > -1 ? '&' : '?') + 'fs=0';
+        changed = true;
+      }
+      if (changed && src) f.setAttribute('src', src); /* reload the frame so the new permission applies */
+    }
+    function sweep(root) {
+      if (!root || !root.querySelectorAll) return;
+      if (root.tagName === 'IFRAME') fix(root);
+      var all = root.querySelectorAll('iframe');
+      for (var i = 0; i < all.length; i++) fix(all[i]);
+    }
+    sweep(d);
+    try {
+      new MutationObserver(function (list) {
+        for (var i = 0; i < list.length; i++) {
+          var added = list[i].addedNodes;
+          for (var j = 0; j < added.length; j++) sweep(added[j]);
+        }
+      }).observe(d.documentElement, { childList: true, subtree: true });
+    } catch (e) {}
+  })();
+
   /* the app's front door (12/22/26, Landon): inside the iPhone and Android apps you sign in or
      register before anything else. The website itself stays open to read. */
   (function () {
