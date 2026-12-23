@@ -109,6 +109,7 @@
       card('hmDoorS', 'The S\u00e9ance', 'True scary stories, told at the table', 'A new sitting every Tuesday', svg('<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>')) +
       card('hmDoorF', 'Free films', 'Indie horror and the classics', 'Whole films. No ads. No rental.', svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>')) +
       card('hmDoorA', 'The Atlas', 'Real horror on a map', 'Haunted places and film sets near you', svg('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>')) +
+      '<div data-hm-sso style="margin-top:2px"></div>' +
       '<a href="/join.html?ref=app-door" style="display:block;margin-top:12px;background:#ff1f2d;color:#fff;font-weight:700;font-size:17px;padding:15px 0;border-radius:999px;text-decoration:none">Create a free account</a>' +
       '<a href="/signin.html" style="display:block;margin-top:10px;background:#1c1c1c;color:#fff;font-weight:700;font-size:17px;padding:15px 0;border-radius:999px;text-decoration:none">I have an account</a>' +
       '<p style="color:#b8b8b8;font-size:13.5px;margin:12px 0 0">Already joined on horrormeet.com? It is the same account. Just sign in.</p>' +
@@ -151,6 +152,9 @@
     })();
     d.documentElement.style.overflow = 'hidden';
     (d.body || d.documentElement).appendChild(el);
+    /* 12/23/26: one-tap sign-in right at the door. sso.js fills the box above the two buttons,
+       and only when the provider is on and this build of the app can do it. */
+    try { import('/sso.js?v=1').catch(function () {}); } catch (e) {}
   })();
 
   if ('serviceWorker' in navigator) {
