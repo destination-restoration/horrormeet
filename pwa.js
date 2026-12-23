@@ -20,7 +20,8 @@
   (function () {
     var fsOn = false;
     try { fsOn = !!(d.fullscreenEnabled || d.webkitFullscreenEnabled); } catch (e) {}
-    if (!w.Capacitor || !fsOn) return;
+    /* build 5 and later fix the crash natively and say so in their user agent: leave full screen alone there */
+    if (!w.Capacitor || !fsOn || /HMFullscreen\//.test(navigator.userAgent)) return;
     w.hmNoFullscreen = true;
     try {
       Element.prototype.requestFullscreen = function () { return Promise.reject(new TypeError('full screen is off in this build')); };

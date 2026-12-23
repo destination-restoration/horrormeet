@@ -24,6 +24,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script defer src="/pwa.js?v=1"></script>
 <script>window.__hmHash = location.hash || '';</script>
+<style>html.hm-app label:has(#sKeep){display:none !important}</style>
 </head>
 <body>
 <header class="app"><div class="tagline-bar"><div class="inner">the door is always unlocked for members.</div></div><div class="app-bar"><a class="logo" href="index.html#home">HORRORMEET</a></div>
@@ -122,7 +123,9 @@ async function signIn() {
     const password = $('sPassword').value;
     if (!email.includes('@')) return toast('Enter your email.');
     if (!password) return toast('Enter your password.');
-    if ($('sKeep').checked) sessionStorage.removeItem('hm_nokeep');
+    /* inside the iPhone and Android apps you always stay signed in: the app's front door reads the saved
+       sign-in, so a sign-in that is not saved would put the door back up on every page */
+    if ($('sKeep').checked || document.documentElement.classList.contains('hm-app')) sessionStorage.removeItem('hm_nokeep');
     else sessionStorage.setItem('hm_nokeep', '1');
     $('sGo').disabled = true;
     const { error } = await sb.auth.signInWithPassword({ email, password });
