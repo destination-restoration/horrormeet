@@ -1,7 +1,7 @@
 /* One-tap sign-in (12/23/26): Continue with Google, Continue with Apple.
    The buttons only appear once the provider is switched on in Supabase, so this file is safe to ship early.
    Website and Android app: the normal redirect. iPhone app: build 6 and later (user agent says HMSSO/1),
-   where Apple uses the system sheet and Google opens in the in-app browser and hands the sign-in back. */
+   where Apple uses the system sheet and Google opens in the system sign-in window and hands the sign-in back. */
 import { sb, toast } from './app-core.js';
 import { bloodDrip } from './blood.js?v=1';
 
@@ -28,6 +28,12 @@ async function switchedOn() {
   return out;
 }
 
+/* the app's own sign-in plugin (CapacitorView.swift, build 6) */
+function native(method, args) {
+  const p = cap.Plugins && cap.Plugins.HMAuth;
+  return p && typeof p[method] === 'function' ? p[method](args) : cap.nativePromise('HMAuth', method, args);
+}
+
 function keepSignedIn() { try { sessionStorage.removeItem('hm_nokeep'); } catch (_) {} }
 
 async function landed() {
@@ -40,23 +46,18 @@ async function landed() {
 async function google() {
   keepSignedIn();
   if (nativeIOS) {
-    const { Browser, App } = cap.Plugins;
     const { data, error } = await sb.auth.signInWithOAuth({ provider: 'google',
       options: { redirectTo: APP_BACK, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } } });
     if (error || !data?.url) return toast(error?.message || 'Google sign-in did not start.');
-    const sub = await App.addListener('appUrlOpen', async (ev) => {
-      if (!ev?.url || ev.url.indexOf(APP_BACK) !== 0) return;
-      try { sub.remove(); } catch (_) {}
-      try { await Browser.close(); } catch (_) {}
-      const frag = new URLSearchParams((ev.url.split('#')[1] || ev.url.split('?')[1] || ''));
-      const access_token = frag.get('access_token'), refresh_token = frag.get('refresh_token');
-      if (!access_token || !refresh_token) return toast(frag.get('error_description') || 'Google sign-in was cancelled.');
-      const { error: e2 } = await sb.auth.setSession({ access_token, refresh_token });
-      if (e2) return toast(e2.message);
-      landed();
-    });
-    await Browser.open({ url: data.url, presentationStyle: 'popover' });
-    return;
+    let back;
+    try { back = await native('web', { url: data.url, scheme: 'com.horrormeet.app' }); } catch (_) { return; /* they closed the window */ }
+    const url = back?.url || '';
+    const frag = new URLSearchParams(url.split('#')[1] || url.split('?')[1] || '');
+    const access_token = frag.get('access_token'), refresh_token = frag.get('refresh_token');
+    if (!access_token || !refresh_token) return toast(frag.get('error_description') || 'Google sign-in did not finish.');
+    const { error: e2 } = await sb.auth.setSession({ access_token, refresh_token });
+    if (e2) return toast(e2.message);
+    return landed();
   }
   try { sessionStorage.setItem(PENDING, '1'); } catch (_) {}
   const { error } = await sb.auth.signInWithOAuth({ provider: 'google',
@@ -75,10 +76,9 @@ async function apple() {
     const raw = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
     let res;
     try {
-      res = await cap.Plugins.SignInWithApple.authorize({ clientId: 'com.horrormeet.app', redirectURI: 'https://horrormeet.com',
-        scopes: 'email name', nonce: await sha256(raw) });
+      res = await native('apple', { nonce: await sha256(raw) });
     } catch (_) { return; /* they closed the sheet */ }
-    const token = res?.response?.identityToken;
+    const token = res?.identityToken;
     if (!token) return toast('Apple sign-in did not finish.');
     const { error } = await sb.auth.signInWithIdToken({ provider: 'apple', token, nonce: raw });
     if (error) return toast(error.message);
