@@ -8,7 +8,11 @@ import { sb } from './app-core.js';
    channel actually produces members, not just visits. */
 try {
   const q = new URLSearchParams(location.search);
-  const tag = (q.get('ref') || q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 80);
+  /* the store apps open the site with ?source=ios / ?source=twa: count that as the tag they
+     arrived with, so app visits can be told from website visits (12/22/26). */
+  const src = q.get('source');
+  const appTag = src === 'twa' ? 'android-app' : src === 'ios' ? 'iphone-app' : '';
+  const tag = (q.get('ref') || q.get('utm_source') || appTag).toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 80);
   let host = '';
   try { host = document.referrer ? new URL(document.referrer).hostname : ''; } catch (_) {}
   if (host === location.hostname) host = '';
