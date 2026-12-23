@@ -48,7 +48,7 @@ if (!document.getElementById('hmWeekCss')) {
 async function paint(box) {
   const [{ data: sess }, nextRes, qRes, readRes, blocked] = await Promise.all([
     sb.auth.getSession(),
-    sb.from('seance_next').select('guest,guest_role').eq('id', 1).maybeSingle(),
+    sb.from('seance_next').select('guest,guest_role,filmed').eq('id', 1).maybeSingle(),
     sb.from('guest_questions').select('id,author,body,picked,created_at,profiles(username)').eq('status', 'approved')
       .order('created_at', { ascending: false }).limit(6),
     sb.from('sightings').select('id,title,profiles(username)').eq('status', 'approved').not('read_on_show_at', 'is', null)
@@ -66,7 +66,9 @@ async function paint(box) {
   box.innerHTML = `<div class="wk">
     <div class="wk-lab">This week at the table</div>
     <h3>Ask ${who}</h3>
-    <p>${next.guest ? `${esc(next.guest)}${next.guest_role ? ', ' + esc(next.guest_role) + ',' : ''} sits down at the table next.` : 'A new guest sits down at the table every week.'} Send your question in. The hosts ask the best ones on camera and say who sent them.</p>
+    <p>${next.guest ? `${esc(next.guest)}${next.guest_role ? ', ' + esc(next.guest_role) + ',' : ''} ${next.filmed ? 'is next on The S\u00e9ance' : 'sits down at the table next'}.` : 'A new guest sits down at the table every week.'} ${next.guest && next.filmed
+      ? 'This sitting is already filmed, so send the question you still want answered. The best ones go to the guest after it airs, and we post what comes back and say who sent them.'
+      : 'Send your question in. The hosts ask the best ones on camera and say who sent them.'}</p>
     <div class="wk-ask"><input maxlength="280" placeholder="What do you want to know?" aria-label="Your question for the guest" value="${esc(draft)}"><button type="button">Send</button></div>
     <div class="wk-close">${closesLine()}</div>
     ${qs.length ? `<div class="wk-qs">${qs.map((q) => `<div class="wk-q" data-q="${q.id}">${q.author === me ? '<u title="Take my question back">remove</u>' : ''}<b>@${esc(q.profiles?.username || 'member')}</b>${esc(q.body)}${q.picked ? '<i>Asked at the table</i>' : ''}</div>`).join('')}</div>` : ''}
