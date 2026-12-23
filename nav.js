@@ -68,17 +68,18 @@
     document.head.appendChild(st);
   }
 
-  /* bottom tab bar on phones (Blackout, 12/21/26). Home, Séance, Films, Atlas, Community. */
+  /* bottom tab bar on phones (Blackout, 12/21/26). Since 12/23/26: Tonight, Séance, Atlas, Films, You.
+     The feed is one tap from Tonight (the chips and the question card both lead there). */
   if (!document.querySelector('.hm-tabbar')) {
     var I = {
-      home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
       seance: '<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
       films: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
       atlas: '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
-      community: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2.2.6 3.5 2.4 3.5 5.2"/>'
+      home: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+      you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/>'
     };
-    var TABS = [['home', 'Home', 'index.html#home'], ['seance', 'S\u00e9ance', 'seance.html'],
-      ['films', 'Films', 'index.html#films'], ['atlas', 'Atlas', 'index.html#map'], ['community', 'Community', 'index.html#feed']];
+    var TABS = [['home', 'Tonight', 'index.html#home'], ['seance', 'S\u00e9ance', 'seance.html'],
+      ['atlas', 'Atlas', 'index.html#map'], ['films', 'Films', 'index.html#films'], ['you', 'You', 'index.html#me']];
     var bar = document.createElement('nav');
     bar.className = 'hm-tabbar';
     bar.setAttribute('aria-label', 'Main');
@@ -90,6 +91,7 @@
     document.body.classList.add('has-tabbar');
     var markTab = function () {
       var on = catOfCurrent() || (PAGE === 'index.html' ? 'home' : '');
+      if (on === 'community') on = (PAGE === 'index.html' && location.hash === '#feed') ? 'home' : 'you';
       bar.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.dataset.tab === on); });
     };
     markTab();

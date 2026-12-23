@@ -180,20 +180,36 @@
     };
   }
 
-  /* ---------- one-time nudge inside the store apps ---------- */
-  function nudge() {
+  /* ---------- the alerts ask ----------
+     Asked at the right moment (12/23/26): right after a member saves a place, marks one as
+     visited, posts, or sends a question, when there is something they will want to hear back
+     about. Never on first open. Once every 14 days at most. */
+  var WHYLINE = {
+    save: 'Want to hear when something new turns up near the places you saved?',
+    been: 'Want to hear when someone tells a story from a place you have been?',
+    post: 'Want to hear when someone replies to you?',
+    story: 'Want to hear when your story goes up, and when people answer it?',
+    question: 'Want to hear if your question gets asked at the table?',
+    answer: 'Want tomorrow night\u2019s film, place and question sent to you?'
+  };
+  var nudgeUp = false;
+  function nudge(why) {
+    if (nudgeUp || d.getElementById('hmPushAsk')) return;
     if (!native && !(/[?&]source=twa\b/.test(location.search) || (ss && ss.getItem('hm_native') === '1'))) return;
     if (!signedIn() || !(native || webSupported())) return;
     var snooze = Number(get('hm_push_nudge') || 0);
     if (snooze && Date.now() - snooze < 14 * 86400000) return;
     state().then(function (st) {
       if (st !== 'off') return;
+      if (nudgeUp) return;
+      nudgeUp = true;
       var bar = d.createElement('div');
+      bar.id = 'hmPushAsk';
       bar.setAttribute('role', 'dialog');
-      bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;background:#140b0d;border:1px solid #5a1a20;border-radius:12px;padding:14px 14px 12px;color:#eee;font:14px/1.4 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.6)';
-      bar.innerHTML = '<div style="font-weight:700;margin-bottom:4px">Get alerts?</div><div style="opacity:.85;margin-bottom:10px">When someone comments on your sighting, replies to your thread, writes you a letter, or a new S\u00e9ance drops.</div><div style="display:flex;gap:8px;justify-content:flex-end"><button data-x style="background:none;border:1px solid #444;color:#ccc;border-radius:8px;padding:7px 12px">Not now</button><button data-go style="background:#b3121c;border:0;color:#fff;border-radius:8px;padding:7px 14px;font-weight:700">Turn on</button></div>';
+      bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(' + (d.body.classList.contains('has-tabbar') ? '88px' : '14px') + ' + env(safe-area-inset-bottom));z-index:9999;background:#140b0d;border:1px solid #5a1a20;border-radius:12px;padding:14px 14px 12px;color:#eee;font:14px/1.4 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.6)';
+      bar.innerHTML = '<div style="font-weight:700;margin-bottom:4px">Get alerts?</div><div style="opacity:.85;margin-bottom:10px">' + (WHYLINE[why] || 'Want to hear when someone answers you, or when a new S\u00e9ance premieres?') + ' One tap. You can turn it off under You.</div><div style="display:flex;gap:8px;justify-content:flex-end"><button data-x style="background:none;border:1px solid #444;color:#ccc;border-radius:8px;padding:7px 12px">Not now</button><button data-go style="background:#b3121c;border:0;color:#fff;border-radius:8px;padding:7px 14px;font-weight:700">Turn on</button></div>';
       d.body.appendChild(bar);
-      var close = function () { put('hm_push_nudge', String(Date.now())); bar.remove(); };
+      var close = function () { put('hm_push_nudge', String(Date.now())); bar.remove(); nudgeUp = false; };
       bar.querySelector('[data-x]').onclick = close;
       bar.querySelector('[data-go]').onclick = function () {
         close();
@@ -204,7 +220,8 @@
 
   function start() {
     wire(); paint(); refresh();
-    setTimeout(nudge, 2500);
+    w.addEventListener('hm-moment', function (e) { setTimeout(function () { nudge(e && e.detail && e.detail.why); }, 1600); });
+    w.addEventListener('hm-question-sent', function () { setTimeout(function () { nudge('question'); }, 1600); });
     /* the profile tab and sign-in happen without a page load: keep the switch in step */
     w.addEventListener('hashchange', paint);
     w.addEventListener('storage', paint);

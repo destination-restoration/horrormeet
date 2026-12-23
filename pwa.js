@@ -11,6 +11,14 @@
   var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isMobile = isIOS || /Android/.test(ua);
   if (standalone) d.documentElement.classList.add('hm-app');
+  /* inside the iPhone app the page runs under the clock; a page whose viewport does not say
+     viewport-fit=cover reports no safe area, so its header slides under the status bar (12/23/26) */
+  if (native) {
+    try {
+      var vp = d.querySelector('meta[name="viewport"]');
+      if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover';
+    } catch (e) {}
+  }
 
   /* iPhone/iPad build 4: a video going full screen crashes the app wherever the web view's element
      full screen is on (iPad): WebKit pulls the web view out of the SwiftUI host and UIKit throws
@@ -74,7 +82,7 @@
        past this door in them. Only builds with the in-app browser plugin (build 4 and up) get it. */
     try { if (w.Capacitor && typeof w.Capacitor.isPluginAvailable === 'function' && !w.Capacitor.isPluginAvailable('Browser')) return; } catch (e) {}
     var page = location.pathname.split('/').pop() || 'index.html';
-    if (/^(join|signin|terms|privacy|rules|delete-account|offline)\.html$/.test(page)) return;
+    if (/^(join|signin|terms|privacy|rules|takedown|delete-account|offline)\.html$/.test(page)) return;
     var has = false;
     try { has = !!ls.getItem('sb-lwwtlsxvbzmddwdcbsnj-auth-token'); } catch (e) {}
     if (has) return;
@@ -82,17 +90,65 @@
     el.id = 'hmDoor';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
-    el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#000;color:#f5f5f5;display:flex;flex-direction:column;' +
-      'justify-content:center;align-items:center;text-align:center;padding:calc(env(safe-area-inset-top) + 24px) 28px calc(env(safe-area-inset-bottom) + 24px);' +
-      'font:16px/1.5 Inter,-apple-system,sans-serif';
-    el.innerHTML =
-      '<img src="/icon-192.png" alt="" width="96" height="96" style="border-radius:22px;margin-bottom:22px">' +
-      '<div style="font:400 44px/1 Anton,Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase">Horror Meet</div>' +
-      '<p style="color:#b8b8b8;margin:14px 0 30px;max-width:330px">The haunted places near you, true stories at The S\u00e9ance table, free horror films, and the people who love all of it.</p>' +
-      '<a href="/join.html?ref=app-door" style="display:block;width:100%;max-width:330px;background:#ff1f2d;color:#fff;font-weight:700;font-size:17px;padding:15px 0;border-radius:999px;text-decoration:none">Create a free account</a>' +
-      '<a href="/signin.html" style="display:block;width:100%;max-width:330px;margin-top:12px;background:#1c1c1c;color:#fff;font-weight:700;font-size:17px;padding:15px 0;border-radius:999px;text-decoration:none">I have an account</a>' +
-      '<p style="color:#b8b8b8;font-size:14px;margin:14px 0 0;max-width:330px">Already joined on horrormeet.com? It is the same account. Just sign in.</p>' +
-      '<p style="color:#777;font-size:12.5px;margin:26px 0 0">Free. No ads. By joining you agree to the <a href="/terms.html" style="color:#aaa">terms</a> and <a href="/privacy.html" style="color:#aaa">privacy policy</a>.</p>';
+    /* 12/23/26: the door shows the house. Three live cards (the newest sitting, a film on the
+       Shelf, the Atlas) in place of a logo and a sentence, so a stranger sees what is inside
+       before being asked for an email. Each card has words of its own if the network is slow. */
+    el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#000;color:#f5f5f5;overflow-y:auto;-webkit-overflow-scrolling:touch;' +
+      'padding:calc(env(safe-area-inset-top) + 22px) 22px calc(env(safe-area-inset-bottom) + 22px);font:16px/1.5 Inter,-apple-system,sans-serif';
+    var card = function (id, kick, title, sub, art) {
+      return '<div id="' + id + '" style="display:flex;align-items:center;gap:14px;background:#0e0e0e;border:1px solid #1e1e1e;border-radius:16px;padding:10px;margin:0 0 10px;text-align:left">' +
+        '<div data-art style="flex:none;width:108px;height:72px;border-radius:10px;background:#1a1a1a center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#ff1f2d">' + art + '</div>' +
+        '<div style="min-width:0"><div style="font:700 10.5px/1 Inter,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#ff1f2d;margin:0 0 5px">' + kick + '</div>' +
+        '<div data-title style="font:600 16.5px/1.2 Inter,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + title + '</div>' +
+        '<div data-sub style="font:400 13px/1.3 Inter,sans-serif;color:#9a9a9a;margin-top:3px">' + sub + '</div></div></div>';
+    };
+    var svg = function (path) { return '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>'; };
+    el.innerHTML = '<div style="max-width:420px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;text-align:center">' +
+      '<div style="font:400 40px/1 Anton,Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase;margin:0 0 6px">Horror Meet</div>' +
+      '<p style="color:#b8b8b8;font-size:14.5px;margin:0 0 18px">Here is what is inside tonight.</p>' +
+      card('hmDoorS', 'The S\u00e9ance', 'True scary stories, told at the table', 'A new sitting every Tuesday', svg('<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>')) +
+      card('hmDoorF', 'Free films', 'Indie horror and the classics', 'Whole films. No ads. No rental.', svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>')) +
+      card('hmDoorA', 'The Atlas', 'Real horror on a map', 'Haunted places and film sets near you', svg('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>')) +
+      '<a href="/join.html?ref=app-door" style="display:block;margin-top:12px;background:#ff1f2d;color:#fff;font-weight:700;font-size:17px;padding:15px 0;border-radius:999px;text-decoration:none">Create a free account</a>' +
+      '<a href="/signin.html" style="display:block;margin-top:10px;background:#1c1c1c;color:#fff;font-weight:700;font-size:17px;padding:15px 0;border-radius:999px;text-decoration:none">I have an account</a>' +
+      '<p style="color:#b8b8b8;font-size:13.5px;margin:12px 0 0">Already joined on horrormeet.com? It is the same account. Just sign in.</p>' +
+      '<p style="color:#777;font-size:12.5px;margin:14px 0 0">Free. No ads. 18 and older. By joining you agree to the <a href="/terms.html" style="color:#aaa">terms</a> and <a href="/privacy.html" style="color:#aaa">privacy policy</a>.</p></div>';
+    /* fill the cards with what is really there right now */
+    (function () {
+      var API = 'https://lwwtlsxvbzmddwdcbsnj.supabase.co/rest/v1/';
+      var KEY = 'sb_publishable_HexDGBDO-zSLkasLjsR6rw__Vi8JMZD';
+      var get = function (path, count) {
+        var h = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+        if (count) h.Prefer = 'count=exact';
+        return fetch(API + path, { headers: h });
+      };
+      var put = function (id, art, title, sub) {
+        var c = el.querySelector('#' + id);
+        if (!c) return;
+        if (art) { var a = c.querySelector('[data-art]'); a.style.backgroundImage = 'url("' + art.replace(/"/g, '') + '")'; a.innerHTML = ''; }
+        if (title) c.querySelector('[data-title]').textContent = title;
+        if (sub) c.querySelector('[data-sub]').textContent = sub;
+      };
+      get('seance_sittings?select=guest,guest_role,youtube_id,happened_at,premiere_at&status=eq.published&kind=neq.qa&youtube_id=not.is.null&order=happened_at.desc.nullslast&limit=12')
+        .then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+          var now = Date.now();
+          var at = function (x) { return new Date(x.premiere_at || x.happened_at).getTime(); };
+          var out = rows.filter(function (x) { return at(x) <= now; }).sort(function (x, y) { return at(y) - at(x); })[0];
+          if (!out || !/^[\w-]{6,}$/.test(out.youtube_id)) return;
+          put('hmDoorS', 'https://i.ytimg.com/vi/' + out.youtube_id + '/hqdefault.jpg', out.guest, 'The newest sitting at the table');
+        }).catch(function () {});
+      get('films?select=title,year,poster_url&status=eq.approved&poster_url=not.is.null&order=featured.desc,created_at.desc&limit=1')
+        .then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+          var f = rows[0];
+          if (!f || !/^https:\/\//.test(f.poster_url || '')) return;
+          put('hmDoorF', f.poster_url, f.title + (f.year ? ' (' + f.year + ')' : ''), 'Free tonight, with hundreds of classics.');
+        }).catch(function () {});
+      get('map_spots?select=id&status=eq.approved&limit=1', true)
+        .then(function (r) {
+          var n = Number(((r.headers.get('content-range') || '').split('/')[1]) || 0);
+          if (n >= 100) put('hmDoorA', null, n.toLocaleString('en-US') + ' real places', 'Haunted places and film sets near you');
+        }).catch(function () {});
+    })();
     d.documentElement.style.overflow = 'hidden';
     (d.body || d.documentElement).appendChild(el);
   })();
@@ -197,5 +253,5 @@
   }
   /* alerts: push.js (12/20/26) */
   w.HMPushLoaded = true;
-  (function () { var sc = d.createElement('script'); sc.src = '/push.js?v=1'; sc.defer = true; (d.head || d.documentElement).appendChild(sc); })();
+  (function () { var sc = d.createElement('script'); sc.src = '/push.js?v=2'; sc.defer = true; (d.head || d.documentElement).appendChild(sc); })();
 })();

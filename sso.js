@@ -106,6 +106,7 @@ async function paint() {
   boxes.forEach((box) => {
     box.innerHTML = (showA ? `<button type="button" data-sso="apple" style="${btn}">${A}Continue with Apple</button>` : '')
       + (showG ? `<button type="button" data-sso="google" style="${btn}">${G}Continue with Google</button>` : '')
+      + '<p style="margin:2px 0 0;color:#8a8a8a;font:400 12.5px/1.4 Inter,sans-serif;text-align:center">By continuing you confirm you are 18 or older and agree to the <a href="terms.html" style="color:#bbb">terms</a>.</p>'
       + '<div style="display:flex;align-items:center;gap:12px;color:#777;font:500 12px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin:16px 0 14px">'
       + '<span style="flex:1;height:1px;background:#2a2a2a"></span>or with email<span style="flex:1;height:1px;background:#2a2a2a"></span></div>';
     box.addEventListener('click', (e) => {

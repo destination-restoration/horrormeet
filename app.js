@@ -15,6 +15,7 @@ const toastEl = $('toast');
 let session = null;
 let myProfile = null;
 const savedIds = new Set(); // My Atlas pin ids, declared early: refreshSession can run before the map code
+const beenIds = new Set(); // places the member has been ("I've been here", 12/23/26)
 
 export function toast(msg, ms = 2600) {
   toastEl.textContent = msg;
@@ -458,6 +459,8 @@ async function fillPopup(marker, id) {
       `<a href="${mapsUrl('google', s)}" target="_blank" rel="noopener">Google Maps</a>` +
     `</div>` + srcLine +
     `<button type="button" class="savepin" data-spot="${s.id}">${savedIds.has(s.id) ? '\u2665 Saved to My Atlas' : '\u2661 Save to My Atlas'}</button>` +
+    `<button type="button" class="savepin beenpin${beenIds.has(s.id) ? ' on' : ''}" data-been="${s.id}" data-title="${esc(s.title)}">${beenIds.has(s.id) ? '\u2713 You have been here' : 'I\u2019ve been here'}</button>` +
+    `<a class="beenstory${beenIds.has(s.id) ? '' : ' hidden'}" data-story="${esc(s.title)}" href="index.html#feed">Tell the story of your visit \u203a</a>` +
     (s.profiles?.username ? `<span style="color:#8b7f84;font-size:12px">added by @${esc(s.profiles.username)}</span>` : '')
   );
 }
@@ -468,8 +471,42 @@ async function loadSavedIds() {
   if (!session) return;
   const { data } = await sb.from('saved_spots').select('spot_id');
   for (const r of data || []) savedIds.add(r.spot_id);
+  beenIds.clear();
+  const { data: been } = await sb.from('spot_checkins').select('spot_id');
+  for (const r of been || []) beenIds.add(r.spot_id);
 }
+/* a good moment to offer alerts: right after a member does something they will want to hear back
+   about. push.js listens for this; it never asks on first open. */
+function moment(why) { try { window.dispatchEvent(new CustomEvent('hm-moment', { detail: { why } })); } catch (_) {} }
 document.addEventListener('click', async (e) => {
+  /* "Tell the story of your visit": the composer opens on a true story with the place filled in */
+  const tell = e.target.closest('.beenstory, [data-story]');
+  if (tell && tell.dataset.story) {
+    try { sessionStorage.setItem('hm_story_seed', tell.dataset.story); } catch (_) {}
+    if (location.hash === '#feed') { e.preventDefault(); seedStory(); }
+    return;
+  }
+  const been = e.target.closest('.beenpin');
+  if (been) {
+    if (!session) return joinPrompt('save');
+    const id = Number(been.dataset.been);
+    been.disabled = true;
+    if (beenIds.has(id)) {
+      const { error } = await sb.from('spot_checkins').delete().eq('spot_id', id);
+      if (!error) { beenIds.delete(id); been.classList.remove('on'); been.textContent = 'I\u2019ve been here'; been.nextElementSibling?.classList.add('hidden'); }
+      else toast(error.message);
+    } else {
+      const { error } = await sb.from('spot_checkins').insert({ spot_id: id, user_id: session.user.id });
+      if (!error || /duplicate/i.test(error.message)) {
+        beenIds.add(id); been.classList.add('on'); been.textContent = '\u2713 You have been here';
+        been.nextElementSibling?.classList.remove('hidden');
+        toast('Marked. It is on your list under You.');
+        moment('been');
+      } else toast(error.message);
+    }
+    been.disabled = false;
+    return;
+  }
   const b = e.target.closest('.savepin');
   if (!b) return;
   if (!session) return joinPrompt('save');
@@ -481,7 +518,7 @@ document.addEventListener('click', async (e) => {
     else toast(error.message);
   } else {
     const { error } = await sb.from('saved_spots').insert({ spot_id: id });
-    if (!error) { savedIds.add(id); b.textContent = '\u2665 Saved to My Atlas'; toast('Saved. Find it under Me.'); }
+    if (!error) { savedIds.add(id); b.textContent = '\u2665 Saved to My Atlas'; toast('Saved. Find it under You.'); moment('save'); }
     else toast(error.message);
   }
   b.disabled = false;
@@ -604,6 +641,17 @@ $('postKind')?.addEventListener('click', (e) => {
   paintPostKind();
 });
 paintPostKind();
+/* arriving from "Tell the story of your visit" on an Atlas place */
+function seedStory() {
+  let seed = '';
+  try { seed = sessionStorage.getItem('hm_story_seed') || ''; sessionStorage.removeItem('hm_story_seed'); } catch (_) {}
+  if (!seed || !$('postTitle')) return;
+  postKind = 'story'; paintPostKind();
+  if (!$('postTitle').value) $('postTitle').value = ('The night I went to ' + seed).slice(0, 120);
+  setTimeout(() => { $('postBody')?.focus(); $('postBody')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350);
+}
+window.addEventListener('hashchange', () => { if (location.hash === '#feed') seedStory(); });
+if (location.hash === '#feed') setTimeout(seedStory, 600);
 
 $('postBtn')?.addEventListener('click', async () => {
   if (!session) return joinPrompt('post');
@@ -618,6 +666,7 @@ $('postBtn')?.addEventListener('click', async () => {
       $('postTitle').value = ''; $('postBody').value = '';
       toast('Posted.');
       loadFeed();
+      moment('post');
     } else {
       let photo_url = null;
       const file = $('postPhoto').files[0];
@@ -632,6 +681,7 @@ $('postBtn')?.addEventListener('click', async () => {
       if (error) throw error;
       $('postTitle').value = ''; $('postBody').value = ''; $('postPhoto').value = '';
       toast('Sent in. A human reads it first, then it goes up.', 3600);
+      moment('story');
     }
   } catch (e) {
     toast(e.message || 'Post failed.');
@@ -645,13 +695,15 @@ $('postBtn')?.addEventListener('click', async () => {
 async function loadFeed() {
   const feed = $('feed');
   if (!feed) return;
-  const [st, th, qu] = await Promise.all([
+  const [st, th, qu, tn] = await Promise.all([
     sb.from('sightings').select('id,title,body,photo_url,pinned,read_on_show_at,created_at,author,profiles(username)')
       .eq('status', 'approved').order('created_at', { ascending: false }).limit(50),
     sb.from('threads').select('id,author,title,body,created_at,pinned,profiles(username)')
       .eq('status', 'approved').order('created_at', { ascending: false }).limit(50),
     sb.from('guest_questions').select('id,author,body,picked,created_at,profiles(username)')
       .eq('status', 'approved').order('created_at', { ascending: false }).limit(30),
+    sb.from('tonight_answers').select('id,author,question,body,created_at,profiles(username)')
+      .eq('status', 'approved').order('created_at', { ascending: false }).limit(40),
   ]);
   if (st.error && th.error) { feed.innerHTML = `<div class="empty">Signal lost. Refresh.</div>`; return; }
   const blocked = await blockedIds(sb);
@@ -659,6 +711,7 @@ async function loadFeed() {
     ...(st.data || []).map((r) => ({ ...r, kind: 'story' })),
     ...(th.data || []).map((r) => ({ ...r, kind: 'talk' })),
     ...(qu.data || []).map((r) => ({ ...r, kind: 'q' })),
+    ...(tn.data || []).map((r) => ({ ...r, kind: 'tn' })),
   ].filter((r) => !blocked.has(r.author))
     .sort((a, b) => (Number(!!b.pinned) - Number(!!a.pinned)) || (new Date(b.created_at) - new Date(a.created_at)));
   if (!rows.length) { feed.innerHTML = `<div class="empty">Nothing here yet. Be the first thing in the feed.</div>`; return; }
@@ -672,6 +725,15 @@ async function loadFeed() {
     <article class="card" data-kind="q" data-id="${r.id}">
       <div class="pad">
         ${head}${tag('Asked the next guest', true)}${r.picked ? tag('Asked at the table', true) : ''}${who}
+        <p class="body-text" style="font-size:17px">${esc(r.body)}</p>
+      </div>
+      <div class="card-actions">${blockBtn(r)}</div>
+    </article>`;
+    if (r.kind === 'tn') return `
+    <article class="card" data-kind="tn" data-id="${r.id}">
+      <div class="pad">
+        ${head}${tag('Tonight\u2019s question', true)}${who}
+        <p class="hint" style="margin:0 0 6px;font-size:14px">${esc(r.question)}</p>
         <p class="body-text" style="font-size:17px">${esc(r.body)}</p>
       </div>
       <div class="card-actions">${blockBtn(r)}</div>
@@ -1128,6 +1190,13 @@ async function loadMe() {
   if ($('mySaved')) $('mySaved').innerHTML = (saved || []).filter((r) => r.map_spots).length
     ? saved.filter((r) => r.map_spots).map((r) => `<div class="card"><div class="pad"><div class="post-head">${esc(r.map_spots.kind || '')}</div><h3><a href="index.html?spot=${r.map_spots.id}#map" class="savedlink">${esc(r.map_spots.title)}</a></h3></div></div>`).join('')
     : `<div class="empty">Nothing saved yet. Open any pin on the Atlas and tap Save.</div>`;
+  const { data: beenRows } = await sb.from('spot_checkins')
+    .select('spot_id,created_at,map_spots(id,title,kind)').order('created_at', { ascending: false });
+  const beenList = (beenRows || []).filter((r) => r.map_spots);
+  if ($('myBeen')) $('myBeen').innerHTML = beenList.length
+    ? beenList.map((r) => `<div class="card"><div class="pad"><div class="post-head">${esc(r.map_spots.kind || '')} · ${timeAgo(r.created_at)}</div><h3><a href="index.html?spot=${r.map_spots.id}#map" class="savedlink">${esc(r.map_spots.title)}</a></h3><a class="hint" data-story="${esc(r.map_spots.title)}" href="index.html#feed" style="text-decoration:underline">Tell the story of your visit</a></div></div>`).join('')
+    : `<div class="empty">Nowhere yet. Open any place on the Atlas and tap \u201cI\u2019ve been here.\u201d</div>`;
+  if ($('myBeenN')) $('myBeenN').textContent = beenList.length ? `${beenList.length} ${beenList.length === 1 ? 'place' : 'places'}` : '';
 
   const { data: myF } = await sb.from('films').select('id,title,status,created_at,watch_clicks').eq('submitter', session.user.id).order('created_at', { ascending: false });
   $('myFilms').innerHTML = (myF || []).length

@@ -22,7 +22,7 @@
 <link rel="icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=31">
+<link rel="stylesheet" href="styles.css?v=32">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
@@ -165,7 +165,7 @@
 </script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script defer src="/pwa.js?v=1"></script>
+<script defer src="/pwa.js?v=2"></script>
 <!-- arriving from the sign-in blood curtain: the page opens red and the red runs off the bottom -->
 <style>html.hm-blood::before{content:'';position:fixed;inset:0;z-index:2147483600;background:#c1121f;animation:hmBloodOut .75s cubic-bezier(.6,.05,.8,.4) .25s forwards}@keyframes hmBloodOut{to{transform:translateY(102%)}}</style>
 <script>try{if(sessionStorage.getItem('hm_blood')){sessionStorage.removeItem('hm_blood');document.documentElement.classList.add('hm-blood');setTimeout(function(){document.documentElement.classList.remove('hm-blood')},1300)}}catch(e){}</script>
@@ -208,6 +208,8 @@
     <div class="hscroll bo-chips">
       <a class="on" href="index.html#home">Tonight</a><a href="seance.html">The S&eacute;ance</a><a href="index.html#films">Free films</a><a href="index.html#map">The Atlas</a><a href="index.html#feed">Your stories</a>
     </div>
+
+    <div data-hm-tonight></div>
 
     <div class="bo-h">More sittings <small id="homeSitsN"></small></div>
     <div class="hscroll" id="homeSits"></div>
@@ -349,6 +351,8 @@
 
     <div class="section-note">My Atlas (saved places)</div>
     <div id="mySaved"><div class="empty">Nothing yet.</div></div>
+    <div class="section-note">Places I&rsquo;ve been <small id="myBeenN" style="color:var(--faint);font-weight:400;margin-left:6px"></small></div>
+    <div id="myBeen"><div class="empty">Nowhere yet.</div></div>
     <div class="section-note">My sightings (all statuses)</div>
     <div id="mySightings"><div class="empty">Nothing yet.</div></div>
     <div class="section-note">My films</div>
@@ -426,7 +430,7 @@
   <footer>
     HORRORMEET (Horror Meet) is a community for people who like being scared on purpose.<br>
     Be kind. Be skeptical. Be home before the humming starts. <span title="Three people. One night. The lid went on." style="opacity:.38;cursor:default;letter-spacing:.06em">6 · 14 · 68</span><br>
-    <a href="rules.html">house rules</a> · <a href="festivals.html"><span>the circuit</span></a> · <a href="vault.html"><span>the vault</span></a> · <a href="atlas/index.html">the atlas</a> · <a href="seance.html">premiere Q&amp;As</a> · <a href="press.html">press</a> · <a href="terms.html">terms of use</a> · <a href="privacy.html">privacy</a><br>contact: <a href="mailto:hello@horrormeet.com">hello@horrormeet.com</a> · press: <a href="mailto:press@horrormeet.com">press@horrormeet.com</a><br>built by actor-producer <a href="https://thelandonxxl.com" rel="author">Landon Brittain</a> (<a href="https://www.imdb.com/name/nm10850501/" rel="author">IMDb</a>) &amp; Daniel Alamary · a Castle Productions thing
+    <a href="rules.html">house rules</a> · <a href="festivals.html"><span>the circuit</span></a> · <a href="vault.html"><span>the vault</span></a> · <a href="atlas/index.html">the atlas</a> · <a href="seance.html">premiere Q&amp;As</a> · <a href="press.html">press</a> · <a href="terms.html">terms of use</a> · <a href="privacy.html">privacy</a> · <a href="takedown.html">copyright</a><br>contact: <a href="mailto:hello@horrormeet.com">hello@horrormeet.com</a> · press: <a href="mailto:press@horrormeet.com">press@horrormeet.com</a><br>built by actor-producer <a href="https://thelandonxxl.com" rel="author">Landon Brittain</a> (<a href="https://www.imdb.com/name/nm10850501/" rel="author">IMDb</a>) &amp; Daniel Alamary
   <br><span class="social">follow the house: <a href="https://www.instagram.com/horrormeetapp" target="_blank" rel="noopener">Instagram @horrormeetapp</a> · <a href="https://www.youtube.com/@HorrorMeet" target="_blank" rel="noopener">YouTube</a></span></footer>
 </main>
 
@@ -438,9 +442,10 @@
   <div class="actions" style="margin-top:8px"><span class="hint"><span id="authFixClose" style="color:var(--red);cursor:pointer">Close</span> · Still stuck? <a href="mailto:hello@horrormeet.com">Email the house</a> and he'll let you in by hand.</span></div>
 </div>
 <div class="toast" id="toast"></div>
-<script type="module" src="app.js?v=43"></script>
-<script defer src="nav.js?v=14"></script>
+<script type="module" src="app.js?v=44"></script>
+<script defer src="nav.js?v=15"></script>
 <script type="module" src="live.js?v=10"></script>
 <script type="module" src="week.js?v=1"></script>
+<script type="module" src="tonight.js?v=1"></script>
 </body>
 </html>
