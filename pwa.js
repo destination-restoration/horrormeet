@@ -178,6 +178,7 @@
     '.hm-sheet button{background:#ff1f2d;color:#f3ede6;border:0;font:700 15px Inter,-apple-system,sans-serif;padding:10px 18px;cursor:pointer}' +
     '.hm-back{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:1900;background:rgba(18,11,12,.92);border:2px solid #33181b;' +
     'color:#f3ede6;font:700 15px Inter,-apple-system,sans-serif;padding:8px 14px;cursor:pointer}' +
+    '.hm-back.hm-back-r{left:auto;right:12px}' +
     '.hm-getapp{color:#ff1f2d;font-weight:700;cursor:pointer}';
   d.head.appendChild(css);
 
@@ -271,6 +272,28 @@
     b.className = 'hm-back'; b.type = 'button'; b.textContent = '\u2039 Back';
     b.onclick = function () { history.back(); };
     d.body.appendChild(b);
+    /* never sit on top of a link, a button or a field: hop to the right side when one is under it (12/24/26) */
+    var covers = function () {
+      var r = b.getBoundingClientRect(), hit = false;
+      b.style.pointerEvents = 'none';
+      /* a little wider than the button itself, so it does not crowd a link either */
+      [r.left - 10, r.left + 5, r.left + r.width / 3, r.left + r.width * 2 / 3, r.right - 5, r.right + 10].forEach(function (x) {
+        [r.top + 5, r.top + r.height / 2, r.bottom - 5].forEach(function (y) {
+          var el = x > 0 && x < w.innerWidth ? d.elementFromPoint(x, y) : null;
+          if (el && el.closest && el.closest('a,button,input,select,textarea,label,summary') && !el.closest('.hm-tabbar')) hit = true;
+        });
+      });
+      b.style.pointerEvents = '';
+      return hit;
+    };
+    var place = function () {
+      b.classList.remove('hm-back-r');
+      if (covers()) { b.classList.add('hm-back-r'); if (covers()) b.classList.remove('hm-back-r'); }
+    };
+    var t, later = function () { clearTimeout(t); t = setTimeout(place, 140); };
+    w.addEventListener('scroll', later, { passive: true });
+    w.addEventListener('resize', later);
+    setTimeout(place, 400); setTimeout(place, 1600);
   }
   /* alerts: push.js (12/20/26) */
   w.HMPushLoaded = true;
