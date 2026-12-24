@@ -120,6 +120,13 @@
   .hm-me{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--red);box-shadow:0 0 0 6px rgba(255,31,45,.25),0 0 18px rgba(255,31,45,.8)}
   .near-sum{font:600 13px var(--ui);color:#999;margin:14px 0 2px}
   .near-sum b{color:#fff}
+  .here-btn{display:block;width:100%;margin:0 0 10px;padding:12px 14px;font-size:14px}
+  #hereBox{margin:14px 0 6px;padding:16px 16px 6px;background:#0d0d0d;border:1px solid #2a2a2a;border-radius:16px}
+  .here-h{font-family:var(--display);font-size:22px;letter-spacing:.02em;text-transform:uppercase;color:#fff;margin:0 0 6px}
+  .here-sum{font:600 14px/1.45 var(--ui);color:#aaa;margin:0 0 4px}.here-sum b{color:#fff}
+  .here-sub{font:700 11px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin:16px 0 0}
+  .here-src{font:400 12px/1.5 var(--ui);color:#777;margin:12px 0 10px}.here-src a{color:#ccc;text-decoration:underline;cursor:pointer}
+  #hereBox .bo-places a{cursor:pointer}
   #mapNear .bo-places a{cursor:pointer}
   .leaflet-popup-content .dist{margin-top:6px;color:#fff;font-weight:700;font-size:13px}
 </style>
@@ -405,7 +412,9 @@
       <button class="btn ghost" id="mapNvBtn" type="button">Night vision</button>
       <button class="btn ghost" id="mapAddBtn" type="button">+ Add</button>
     </div>
+    <button class="btn here-btn" id="mapHereBtn" type="button">What happened here?</button>
     <div id="mapEl"></div>
+    <div id="hereBox" class="hidden"></div>
     <div class="near-sum" id="nearSum"></div>
     <div class="bo-places" id="mapNear"></div>
     <p class="hint" id="mapAddHint" style="margin:14px 0 0">Tap any pin for the address, directions, how far it is from you, and what the place is worth. <span style="color:#2ecc71">Green pins are on the market right now.</span> Members can add spots: filming locations, true-crime and haunted sites, each reviewed by a human first. Private homes: look from the sidewalk, never knock.</p>
@@ -442,7 +451,7 @@
   <div class="actions" style="margin-top:8px"><span class="hint"><span id="authFixClose" style="color:var(--red);cursor:pointer">Close</span> · Still stuck? <a href="mailto:hello@horrormeet.com">Email the house</a> and he'll let you in by hand.</span></div>
 </div>
 <div class="toast" id="toast"></div>
-<script type="module" src="app.js?v=45"></script>
+<script type="module" src="app.js?v=46"></script>
 <script defer src="nav.js?v=15"></script>
 <script type="module" src="live.js?v=10"></script>
 <script type="module" src="week.js?v=3"></script>

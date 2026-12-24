@@ -329,6 +329,112 @@ $('mapNvBtn')?.addEventListener('click', () => {
 });
 try { if (localStorage.getItem('hm_nv')) { $('mapEl')?.classList.add('nv'); if ($('mapNvBtn')) $('mapNvBtn').textContent = 'Night vision: on'; } } catch (_) {}
 
+/* ---- What happened here? (12/24/26, Danny's idea) ----
+   Reported homicides near a point, from open police data, plus what the Atlas has close by.
+   The data is a static file per city (tools/build_homicides_la.py). The police round every
+   location to the block, and the file carries nothing about the victim. */
+const HERE_CITIES = [{ name: 'Los Angeles', file: 'data/here-la.json?v=1', box: [33.70, -118.67, 34.34, -118.15] }];
+const HERE_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const hereCache = {};
+let hereLayer = null, hereRows = [];
+function herePoint() {
+  /* where you stand, unless you have moved the map to look at somewhere else */
+  const c = map ? map.getCenter() : null;
+  const mid = c ? { lat: c.lat, lng: c.lng } : null;
+  if (me && mid && map.getZoom() >= 12 && milesBetween(me, mid) > 0.3) return { ...mid, mine: false };
+  if (me) return { lat: me.lat, lng: me.lng, mine: true };
+  if (mid && map.getZoom() >= 12) return { ...mid, mine: false };
+  return null;
+}
+function hereClear() {
+  if (hereLayer) { hereLayer.remove(); hereLayer = null; }
+  hereRows = [];
+  const box = $('hereBox');
+  if (box) { box.innerHTML = ''; box.classList.add('hidden'); }
+}
+async function whatHappenedHere() {
+  const box = $('hereBox'), btn = $('mapHereBtn');
+  if (!box || !map) return;
+  const p = herePoint();
+  box.classList.remove('hidden');
+  if (!p) {
+    box.innerHTML = '<p class="here-sum">Tap <b>Near me</b> first, or zoom the map into a neighborhood, then ask again.</p>';
+    locateMe(true);
+    return;
+  }
+  const where = p.mine ? 'you' : 'the middle of the map';
+  const city = HERE_CITIES.find((c) => p.lat > c.box[0] && p.lat < c.box[2] && p.lng > c.box[1] && p.lng < c.box[3]);
+  /* what the Atlas has within a mile */
+  const atlas = (mapIndex || []).map((s) => ({ s, d: milesBetween(p, s) })).filter((r) => r.d <= 1).sort((a, b) => a.d - b.d).slice(0, 6);
+  const atlasHtml = atlas.length
+    ? `<div class="here-sub">On the Atlas within a mile</div><div class="bo-places">` + atlas.map(({ s, d }) =>
+        `<a data-near="${s.id}"><div><b>${esc(s.title)}</b><span>${esc(s.category === 'film' ? 'Film' : (s.kind || 'real').replace(/^./, (ch) => ch.toUpperCase()))}</span></div><i>${fmtMiles(d)}</i></a>`).join('') + '</div>'
+    : '';
+  if (hereLayer) { hereLayer.remove(); hereLayer = null; }
+  hereRows = [];
+  if (!city) {
+    box.innerHTML = `<div class="here-h">What happened here?</div>
+      <p class="here-sum">Police records are loaded for <b>Los Angeles</b> so far. More cities are coming.</p>${atlasHtml}
+      <p class="here-src"><a data-here-clear>Close</a></p>`;
+    return;
+  }
+  if (btn) btn.textContent = 'Looking...';
+  let data = hereCache[city.file];
+  try {
+    if (!data) data = hereCache[city.file] = await (await fetch(city.file)).json();
+  } catch (_) {
+    if (btn) btn.textContent = 'What happened here?';
+    box.innerHTML = '<p class="here-sum">The records did not load. Check your connection and try again.</p>';
+    return;
+  }
+  if (btn) btn.textContent = 'What happened here?';
+  const near = [];
+  for (const r of data.rows) {
+    if (Math.abs(r[0] - p.lat) > 0.016 || Math.abs(r[1] - p.lng) > 0.02) continue;
+    const d = milesBetween(p, { lat: r[0], lng: r[1] });
+    if (d <= 1) near.push({ r, d });
+  }
+  near.sort((a, b) => a.d - b.d);
+  const quarter = near.filter((x) => x.d <= 0.25).length;
+  const through = HERE_MONTHS[Number(data.through.slice(5, 7)) - 1] + ' ' + data.through.slice(0, 4);
+  const line = ({ r }) => {
+    const when = HERE_MONTHS[(r[2] % 100) - 1] + ' ' + Math.floor(r[2] / 100);
+    return [when, data.hows[r[5]], data.places[r[4]], data.status[r[6]]].filter(Boolean).join(' \u00b7 ');
+  };
+  hereRows = near.slice(0, 25);
+  hereLayer = L.layerGroup().addTo(map);
+  L.circle([p.lat, p.lng], { radius: 1609.34, color: '#b3121b', weight: 1.5, fill: false, dashArray: '5 6', interactive: false }).addTo(hereLayer);
+  hereRows.forEach((x, i) => {
+    x.m = L.circleMarker([x.r[0], x.r[1]], { radius: 6, weight: 2, color: '#fff', fillColor: '#111', fillOpacity: 0.95 })
+      .bindPopup(`<div class="cat">Reported homicide</div><b>${esc(x.r[3])}</b><div class="addr">${esc(line(x))}</div><div class="valnote">${esc(data.source)}. Location rounded to the block.</div>`)
+      .addTo(hereLayer);
+  });
+  map.fitBounds(L.latLng(p.lat, p.lng).toBounds(3400), { animate: true });
+  box.innerHTML = `<div class="here-h">What happened here?</div>
+    <p class="here-sum">${near.length
+      ? `<b>${near.length.toLocaleString('en-US')}</b> ${near.length === 1 ? 'homicide' : 'homicides'} reported within a mile of ${where} since ${data.from}` +
+        (quarter ? ` \u00b7 <b>${quarter}</b> within a quarter mile` : '')
+      : `No homicides reported within a mile of ${where} since ${data.from}.`}</p>
+    ${near.length ? '<div class="bo-places">' + hereRows.map((x, i) =>
+      `<a data-here="${i}"><div><b>${esc(x.r[3])}</b><span>${esc(line(x))}</span></div><i>${fmtMiles(x.d)}</i></a>`).join('') + '</div>' : ''}
+    ${near.length > hereRows.length ? `<p class="here-src">Showing the closest ${hereRows.length}.</p>` : ''}
+    ${atlasHtml}
+    <p class="here-src">Source: ${esc(data.source)}, ${data.from} through ${through}. The police round each location to the block, so a pin marks the block, not a building. A report is not a conviction. <a data-here-clear>Close</a></p>`;
+}
+$('mapHereBtn')?.addEventListener('click', whatHappenedHere);
+$('hereBox')?.addEventListener('click', (e) => {
+  if (e.target.closest('[data-here-clear]')) { hereClear(); return; }
+  const n = e.target.closest('[data-near]');
+  if (n && mapIndex) {
+    const s = mapIndex.find((r) => r.id === Number(n.dataset.near));
+    if (s) { $('mapEl').scrollIntoView({ behavior: 'smooth', block: 'center' }); flyToSpot(s); }
+    return;
+  }
+  const a = e.target.closest('[data-here]');
+  const x = a && hereRows[Number(a.dataset.here)];
+  if (x && x.m) { $('mapEl').scrollIntoView({ behavior: 'smooth', block: 'center' }); map.setView(x.m.getLatLng(), 16); x.m.openPopup(); }
+});
+
 const FILTERS = [
   { key: 'all',        label: 'All',         test: () => true },
   { key: 'haunted',    label: '\u{1F47B} Haunted',     test: (s) => s.kind === 'haunted' },
