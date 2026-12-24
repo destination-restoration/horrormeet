@@ -198,11 +198,28 @@
     s.addEventListener('click', function (e) { if (e.target === s || e.target.tagName === 'BUTTON') s.remove(); });
     d.body.appendChild(s);
   }
+  /* the iPhone app is on the App Store (US) since 12/24/26: iPhone and iPad visitors are sent
+     there. The home-screen steps stay one tap away for anyone outside the US store. */
+  var STORE = 'https://apps.apple.com/us/app/horror-meet/id6849767520';
+  function iosStore() {
+    var s = d.createElement('div');
+    s.className = 'hm-sheet';
+    s.innerHTML = '<div class="card" role="dialog" aria-label="Get the Horror Meet app"><h3>Horror Meet for iPhone</h3>' +
+      '<p style="margin:0 0 14px;color:#b9a8a3">Free on the App Store. No ads.</p>' +
+      '<a href="' + STORE + '" style="display:block;background:#ff1f2d;color:#f3ede6;font:700 16px Inter,-apple-system,sans-serif;padding:13px 0;text-align:center;text-decoration:none;margin:0 0 14px">Get it on the App Store</a>' +
+      '<p style="margin:0 0 14px;color:#b9a8a3;font-size:14px">Outside the United States? <a data-home role="button" tabindex="0" style="color:#f3ede6;text-decoration:underline;cursor:pointer">Add it to your home screen</a> in place of the store app.</p>' +
+      '<button type="button">Close</button></div>';
+    s.addEventListener('click', function (e) {
+      if (e.target.hasAttribute && e.target.hasAttribute('data-home')) { s.remove(); iosHelp(); return; }
+      if (e.target === s || e.target.tagName === 'BUTTON') s.remove();
+    });
+    d.body.appendChild(s);
+  }
   function install() {
     if (deferred) {
       deferred.prompt();
       deferred.userChoice.then(function () { deferred = null; hide(); });
-    } else if (isIOS) { iosHelp(); }
+    } else if (isIOS) { iosStore(); }
   }
   w.hmInstall = install;
 
@@ -221,8 +238,8 @@
       if (d.getElementById('hmNudge') || d.getElementById('hmGate')) { setTimeout(go, 4000); return; } // the join nudge goes first
       bar = d.createElement('div');
       bar.className = 'hm-install';
-      bar.innerHTML = '<img src="/icon-192.png" alt=""><div class="t"><b>Get the Horror Meet app</b><span>Free. Full screen, on your home screen.</span></div>' +
-        '<button type="button" class="go">' + (deferred ? 'Install' : 'How') + '</button><button type="button" class="x" aria-label="Not now">&times;</button>';
+      bar.innerHTML = '<img src="/icon-192.png" alt=""><div class="t"><b>Get the Horror Meet app</b><span>' + (isIOS && !deferred ? 'Free on the App Store.' : 'Free. Full screen, on your home screen.') + '</span></div>' +
+        '<button type="button" class="go">' + (deferred ? 'Install' : 'Get') + '</button><button type="button" class="x" aria-label="Not now">&times;</button>';
       bar.querySelector('.go').onclick = install;
       bar.querySelector('.x').onclick = function () { try { ls.setItem('hmInstallSnooze', String(Date.now())); } catch (e) {} hide(); };
       d.body.appendChild(bar);
