@@ -71,7 +71,7 @@ async function paint(box) {
       : 'Send your question in. The hosts ask the best ones on camera and say who sent them.'}</p>
     <div class="wk-ask"><input maxlength="280" placeholder="What do you want to know?" aria-label="Your question for the guest" value="${esc(draft)}"><button type="button">Send</button></div>
     <div class="wk-close">${closesLine()}</div>
-    ${qs.length ? `<div class="wk-qs">${qs.map((q) => `<div class="wk-q" data-q="${q.id}">${q.author === me ? '<u title="Take my question back">remove</u>' : ''}<b>@${esc(q.profiles?.username || 'member')}</b>${esc(q.body)}${q.picked ? '<i>Asked at the table</i>' : ''}</div>`).join('')}</div>` : ''}
+    ${qs.length ? `<div class="wk-qs">${qs.map((q) => `<div class="wk-q" data-q="${q.id}">${q.author === me ? '<u data-rm title="Take my question back">remove</u>' : '<u data-rp title="Report this question">report</u>'}<b>@${esc(q.profiles?.username || 'member')}</b>${esc(q.body)}${q.picked ? '<i>Asked at the table</i>' : ''}</div>`).join('')}</div>` : ''}
     ${read ? `<div class="wk-read"><span>Read at the table</span>${esc(read.title)}${read.profiles?.username ? ' <b style="color:#8a8a8a;font-weight:600">@' + esc(read.profiles.username) + '</b>' : ''}</div>` : ''}
     <div class="wk-steps">
       <a href="index.html#feed"><b>By Sunday</b>Send a true story. The best one is read at the table. We ask you first.</a>
@@ -103,7 +103,16 @@ async function paint(box) {
   };
   btn.addEventListener('click', send);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
-  box.querySelectorAll('.wk-q u').forEach((x) => x.addEventListener('click', async () => {
+  /* 12/24/26: anyone signed in can report a question; it lands in the admin reports list */
+  box.querySelectorAll('.wk-q u[data-rp]').forEach((x) => x.addEventListener('click', async () => {
+    const { data } = await sb.auth.getSession();
+    if (!data?.session) { location.href = 'join.html?ref=report'; return; }
+    const reason = prompt('What is wrong with this question?');
+    if (reason === null) return;
+    const { error } = await sb.from('reports').insert({ target_type: 'question', target_id: Number(x.closest('.wk-q').dataset.q), reporter: data.session.user.id, reason: reason.slice(0, 500) });
+    toast(error ? error.message : 'Reported. Thank you for keeping the walls.');
+  }));
+  box.querySelectorAll('.wk-q u[data-rm]').forEach((x) => x.addEventListener('click', async () => {
     const id = x.closest('.wk-q').dataset.q;
     const { error } = await sb.from('guest_questions').delete().eq('id', Number(id));
     if (error) return toast(error.message);

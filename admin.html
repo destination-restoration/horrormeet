@@ -312,7 +312,7 @@ async function loadReports() {
     if (pl) pl.onclick = async () => {
       const r = data[i];
       if (r.target_type === 'chat') { await sb.from('chat_messages').delete().eq('id', r.target_id); toast('Chat message deleted.'); loadReports(); return; }
-      const table = { sighting: 'sightings', comment: 'comments', thread: 'threads', reply: 'thread_replies' }[r.target_type];
+      const table = { sighting: 'sightings', comment: 'comments', thread: 'threads', reply: 'thread_replies', question: 'guest_questions', answer: 'tonight_answers' }[r.target_type];
       if (!table) return toast('Nothing to pull for this one.');
       await sb.from(table).update({ status: 'removed' }).eq('id', r.target_id);
       toast('Content pulled.');

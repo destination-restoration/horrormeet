@@ -103,6 +103,7 @@ if (!document.getElementById('hmTonightCss')) {
   .tn-as{margin:10px 0 0;display:grid;gap:8px}
   .tn-a{background:#000;border:1px solid #1c1c1c;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4;color:#e6e6e6}
   .tn-a b{color:#8a8a8a;font-weight:600;margin-right:6px}
+  .tn-a u{text-decoration:none;float:right;color:#555;font-size:12px;cursor:pointer;margin-left:8px}
   .tn-foot{font:500 12.5px var(--ui);color:#8a8a8a;margin:10px 0 0}
   @media(max-width:560px){.tn h3{font-size:28px}.tn-row em{width:44px}}`;
   document.head.appendChild(st);
@@ -139,7 +140,7 @@ async function paint(box) {
       ${mine
         ? `<div class="tn-mine"><u title="Take my answer back">remove</u><span>Your answer</span>${esc(mine.body)}</div>`
         : `<div class="tn-ask"><input maxlength="400" placeholder="Your answer" aria-label="Your answer to tonight's question" value="${esc(draft)}"><button type="button">Answer</button></div>`}
-      ${others.length ? `<div class="tn-as">${others.map((a) => `<div class="tn-a"><b>@${esc(a.profiles?.username || 'member')}</b>${esc(a.body)}</div>`).join('')}</div>` : ''}
+      ${others.length ? `<div class="tn-as">${others.map((a) => `<div class="tn-a" data-a="${a.id}"><u title="Report this answer">report</u><b>@${esc(a.profiles?.username || 'member')}</b>${esc(a.body)}</div>`).join('')}</div>` : ''}
       <div class="tn-foot">A new film, place and question every night at midnight Pacific. <a href="index.html#feed" style="color:#fff;text-decoration:underline">Everyone\u2019s answers are in the feed</a>.</div>
     </div>
   </div>`;
@@ -180,6 +181,14 @@ async function paint(box) {
   };
   btn?.addEventListener('click', send);
   input?.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+  /* 12/24/26: anyone signed in can report an answer; it lands in the admin reports list */
+  box.querySelectorAll('.tn-a u').forEach((x) => x.addEventListener('click', async () => {
+    if (!me) { location.href = 'join.html?ref=report'; return; }
+    const reason = prompt('What is wrong with this answer?');
+    if (reason === null) return;
+    const { error } = await sb.from('reports').insert({ target_type: 'answer', target_id: Number(x.closest('.tn-a').dataset.a), reporter: me, reason: reason.slice(0, 500) });
+    toast(error ? error.message : 'Reported. Thank you for keeping the walls.');
+  }));
   box.querySelector('.tn-mine u')?.addEventListener('click', async () => {
     if (!mine) return;
     const { error } = await sb.from('tonight_answers').delete().eq('id', mine.id);

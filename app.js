@@ -718,6 +718,8 @@ async function loadFeed() {
   const meId = session?.user?.id;
   const tag = (t, red) => `<span style="font:700 10px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:${red ? 'var(--red)' : '#8a8a8a'};margin-right:8px">${t}</span>`;
   const blockBtn = (r) => (r.author && r.author !== meId ? `<button class="m-block" data-author="${r.author}" data-uname="${esc(r.profiles?.username || '')}">Block</button>` : '');
+  /* 12/24/26: questions for the guest and nightly answers can be reported too (kind = question | answer) */
+  const reportBtn = (r, kind) => (r.author !== meId ? `<button class="m-report" data-kind="${kind}" data-id="${r.id}">Report</button>` : '');
   feed.innerHTML = rows.map((r) => {
     const head = `<div class="post-head">${r.pinned ? '📌 ' : ''}`;
     const who = `<span class="u">@${esc(r.profiles?.username || 'anonymous')}</span> · ${timeAgo(r.created_at)}</div>`;
@@ -727,7 +729,7 @@ async function loadFeed() {
         ${head}${tag('Asked the next guest', true)}${r.picked ? tag('Asked at the table', true) : ''}${who}
         <p class="body-text" style="font-size:17px">${esc(r.body)}</p>
       </div>
-      <div class="card-actions">${blockBtn(r)}</div>
+      <div class="card-actions">${reportBtn(r, 'question')}${blockBtn(r)}</div>
     </article>`;
     if (r.kind === 'tn') return `
     <article class="card" data-kind="tn" data-id="${r.id}">
@@ -736,7 +738,7 @@ async function loadFeed() {
         <p class="hint" style="margin:0 0 6px;font-size:14px">${esc(r.question)}</p>
         <p class="body-text" style="font-size:17px">${esc(r.body)}</p>
       </div>
-      <div class="card-actions">${blockBtn(r)}</div>
+      <div class="card-actions">${reportBtn(r, 'answer')}${blockBtn(r)}</div>
     </article>`;
     const story = r.kind === 'story';
     return `
@@ -764,7 +766,7 @@ async function loadFeed() {
   feed.querySelectorAll('.card').forEach((card) => {
     const id = card.dataset.id;
     const kind = card.dataset.kind;
-    if (kind === 'q') return;
+    if (kind === 'q' || kind === 'tn') return; /* these two have no comment thread to wire */
     const story = kind === 'story';
     const reload = () => (story ? loadComments(id, card) : loadReplies(id, card));
     card.querySelector('.c-toggle').addEventListener('click', () => {
@@ -1244,7 +1246,7 @@ document.addEventListener('click', async (e) => {
   const rp = e.target.closest('.m-report');
   if (rp) {
     if (!session) return joinPrompt('report');
-    const reason = prompt('What is wrong with this ' + (rp.dataset.kind === 'reply' ? 'reply' : 'comment') + '?');
+    const reason = prompt('What is wrong with this ' + ({ reply: 'reply', question: 'question', answer: 'answer' }[rp.dataset.kind] || 'comment') + '?');
     if (reason === null) return;
     const { error } = await sb.from('reports').insert({ target_type: rp.dataset.kind, target_id: Number(rp.dataset.id), reporter: session.user.id, reason: reason.slice(0, 500) });
     toast(error ? error.message : 'Reported. Thank you for keeping the walls.');
