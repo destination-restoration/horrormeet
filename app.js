@@ -1650,3 +1650,11 @@ async function homeNear() {
   box.innerHTML = rows.map(({ s, mi }) => `<a href="index.html?spot=${s.id}#map"><div><b>${esc(s.title)}</b><span>${esc(tag(s))}</span></div><i>${fmtMiles(mi)}</i></a>`).join('');
   const btn = $('homeNearBtn'); if (btn) btn.textContent = 'Open the map near me';
 }
+
+/* the app rechecked where you are (pwa.js, on coming back after a few minutes): redraw what is near, leave the map view alone */
+window.addEventListener('hm-me', () => {
+  const m = lastKnownMe();
+  if (!m) return;
+  homeNear();
+  if (map && me) { me = { lat: m.lat, lng: m.lng }; if (meMarker) meMarker.setLatLng([me.lat, me.lng]); renderNear(); }
+});

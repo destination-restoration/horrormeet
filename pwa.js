@@ -295,6 +295,146 @@
     w.addEventListener('resize', later);
     setTimeout(place, 400); setTimeout(place, 1600);
   }
+  /* pull down to refresh, inside the app only (12/25/26, Landon). A browser tab has its own.
+     A pull first takes a fresh location, but only if you shared one before (this never asks),
+     so the places near you are right when the page comes back. Then it reloads the page, which
+     also brings in anything new. Coming back to a page that has sat for a while does the same. */
+  function freshFix(ms) {
+    return new Promise(function (res) {
+      var had = null; try { had = ls.getItem('hm_me'); } catch (e) {}
+      if (!had) { res(false); return; }
+      var over = false, fin = function (ok) { if (!over) { over = true; res(ok); } };
+      var ok = function (p) {
+        try { ls.setItem('hm_me', JSON.stringify({ lat: +p.coords.latitude.toFixed(3), lng: +p.coords.longitude.toFixed(3) })); } catch (e) {}
+        fin(true);
+      };
+      var bad = function () { fin(false); };
+      var opts = { enableHighAccuracy: false, timeout: ms, maximumAge: 0 };
+      var cap = w.Capacitor && w.Capacitor.Plugins && w.Capacitor.Plugins.Geolocation;
+      var ask = function () {
+        try {
+          if (cap) cap.getCurrentPosition(opts).then(ok, bad);
+          else if (navigator.geolocation) navigator.geolocation.getCurrentPosition(ok, bad, opts);
+          else bad();
+        } catch (e) { bad(); }
+      };
+      /* in a browser shell, only when location is already allowed, so a pull can never raise the permission box */
+      if (!cap && navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'geolocation' }).then(function (r) { if (r.state === 'granted') ask(); else bad(); }, ask);
+      } else ask();
+      setTimeout(bad, ms + 600);
+    });
+  }
+  function pullRefresh() {
+    if (!standalone || !('ontouchstart' in w) || d.getElementById('hmPull')) return;
+    var st = d.createElement('style');
+    st.textContent = 'html.hm-app{overscroll-behavior-y:contain}'
+      + '#hmPull{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);z-index:1600;transform:translate(-50%,-80px);display:flex;align-items:center;gap:8px;'
+      + 'background:#0a0a0a;border:1px solid #4a0f15;color:#fff;font:700 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;'
+      + 'padding:9px 15px 9px 11px;border-radius:999px;box-shadow:0 8px 26px rgba(0,0,0,.75);pointer-events:none;opacity:0;white-space:nowrap}'
+      + '#hmPull.snap{transition:transform .22s ease,opacity .22s ease}'
+      + '#hmPull svg{width:16px;height:16px;flex:none;fill:#c1121f}'
+      + '#hmPull.busy svg{animation:hmPullDrip .7s ease-in-out infinite alternate}'
+      + '@keyframes hmPullDrip{from{transform:translateY(-2px) scale(.8);opacity:.55}to{transform:translateY(2px) scale(1.1);opacity:1}}';
+    d.head.appendChild(st);
+    var el = d.createElement('div');
+    el.id = 'hmPull'; el.setAttribute('aria-live', 'polite');
+    el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12 2.5 5 10.4 5 15.2a7 7 0 0 0 14 0C19 10.4 12 2.5 12 2.5z"/></svg><span></span>';
+    d.body.appendChild(el);
+    var label = el.lastChild, drop = el.firstChild;
+    var TRIG = 64, MAX = 120, y0 = null, x0 = 0, pull = 0, sure = false, busy = false;
+    var top = function () { return (d.scrollingElement || d.documentElement).scrollTop; };
+    var draw = function (p) {
+      el.style.opacity = String(Math.min(1, p / 28));
+      el.style.transform = 'translate(-50%,' + (Math.min(p, TRIG + 14) - 60) + 'px)';
+      if (!busy) {
+        label.textContent = p >= TRIG ? 'Release to refresh' : 'Pull to refresh';
+        drop.style.transform = 'scale(' + (0.7 + 0.4 * Math.min(1, p / TRIG)) + ')';
+      }
+    };
+    var rest = function () { el.classList.add('snap'); draw(0); };
+    var typing = function () {
+      var a = d.activeElement;
+      return !!(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable));
+    };
+    /* words someone typed and has not sent yet */
+    var draft = function () {
+      var f = d.querySelectorAll('textarea,input[type="text"],input:not([type])');
+      for (var i = 0; i < f.length; i++) if (f[i].offsetParent && (f[i].value || '').trim().length > 3) return true;
+      return false;
+    };
+    var watching = function () {
+      if (d.querySelector('.hm-inplay iframe,iframe[src*="youtube"],iframe[src*="vimeo"],iframe[src*="instagram"]')) return true;
+      var v = d.querySelectorAll('video');
+      for (var i = 0; i < v.length; i++) if (!v[i].paused) return true;
+      return false;
+    };
+    /* never from the map, a field, a player, a sheet or bar pinned to the screen, or a list that is scrolled itself */
+    var off = function (t) {
+      if (!t || !t.closest) return true;
+      if (t.closest('.leaflet-container,input,textarea,select,[contenteditable],iframe,video,[role="dialog"],.hm-nopull')) return true;
+      for (var n = t; n && n !== d.body && n !== d.documentElement; n = n.parentElement) {
+        if (n.scrollTop > 0) return true;
+        if (w.getComputedStyle(n).position === 'fixed') return true;
+      }
+      return false;
+    };
+    var go = function (why) {
+      if (busy) return;
+      busy = true;
+      var had = null; try { had = ls.getItem('hm_me'); } catch (e) {}
+      el.classList.add('snap', 'busy');
+      drop.style.transform = '';
+      label.textContent = had ? 'Finding you' : (why || 'Refreshing');
+      draw(TRIG);
+      var t0 = Date.now();
+      freshFix(6000).then(function () {
+        label.textContent = why || 'Refreshing';
+        setTimeout(function () { location.reload(); }, Math.max(0, 450 - (Date.now() - t0)));
+      });
+    };
+    d.addEventListener('touchstart', function (e) {
+      y0 = null;
+      if (busy || e.touches.length !== 1 || top() > 0 || typing() || off(e.target)) return;
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; pull = 0; sure = false;
+      el.classList.remove('snap');
+    }, { passive: true });
+    d.addEventListener('touchmove', function (e) {
+      if (y0 === null || busy) return;
+      var dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+      if (!sure) {
+        if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
+        if (dy <= 0 || Math.abs(dx) > Math.abs(dy)) { y0 = null; return; }
+        sure = true;
+      }
+      if (top() > 0) { y0 = null; pull = 0; rest(); return; }
+      if (e.cancelable) e.preventDefault();
+      pull = Math.max(0, Math.min(MAX, dy * 0.5));
+      draw(pull);
+    }, { passive: false });
+    var end = function () {
+      if (y0 === null) return;
+      y0 = null;
+      if (pull >= TRIG) go(); else rest();
+      pull = 0;
+    };
+    d.addEventListener('touchend', end, { passive: true });
+    d.addEventListener('touchcancel', function () { if (y0 !== null) { y0 = null; pull = 0; rest(); } }, { passive: true });
+    /* back in the app after a while: a page open half an hour or more reloads (unless you are
+       typing or watching); a shorter trip away just rechecks where you are and redraws what is near */
+    var loadedAt = Date.now(), hiddenAt = 0;
+    d.addEventListener('visibilitychange', function () {
+      if (d.hidden) { hiddenAt = Date.now(); return; }
+      if (!hiddenAt || busy) return;
+      var away = Date.now() - hiddenAt, age = Date.now() - loadedAt;
+      hiddenAt = 0;
+      if (away < 5 * 60e3) return;
+      if (age >= 30 * 60e3 && !typing() && !draft() && !watching()) { go('Checking for new'); return; }
+      freshFix(8000).then(function (ok) { if (ok) { try { w.dispatchEvent(new CustomEvent('hm-me')); } catch (e) {} } });
+    });
+    w.HMRefresh = go;
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', pullRefresh); else pullRefresh();
   /* alerts: push.js (12/20/26) */
   w.HMPushLoaded = true;
   (function () { var sc = d.createElement('script'); sc.src = '/push.js?v=2'; sc.defer = true; (d.head || d.documentElement).appendChild(sc); })();
