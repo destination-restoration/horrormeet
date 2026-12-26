@@ -22,8 +22,11 @@
   <div id="panel" class="hidden">
     <div class="section-note">This week at the table</div>
     <div class="card"><div class="pad">
-      <p class="hint" style="margin:0 0 8px">Who sits down next. Leave the name empty and the site says "the next guest". Only put a name here once the guest is fine with it being public.</p>
-      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><input id="nxGuest" maxlength="120" placeholder="Guest name" style="flex:1;min-width:180px"><input id="nxRole" maxlength="160" placeholder="Who they are, short (psychic medium, director of ...)" style="flex:2;min-width:220px"><label class="hint" style="display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" id="nxFilmed" style="width:auto"> already filmed</label><button class="btn" id="nxSave">Save</button></div>
+      <p class="hint" style="margin:0 0 8px">Who sits down next. Leave the name empty and the site says "the next guest". Only put a name here once the guest is fine with it being public. <b>Saving a new name that is not filmed yet sends the "send in your question" alert</b> to every member with alerts on (once per guest).</p>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><input id="nxGuest" maxlength="120" placeholder="Guest name" style="flex:1;min-width:180px"><input id="nxRole" maxlength="160" placeholder="Who they are, short (psychic medium, director of ...)" style="flex:2;min-width:220px"><label class="hint" style="display:flex;align-items:center;gap:6px;white-space:nowrap">cameras roll <input type="datetime-local" id="nxShoot" style="width:auto"></label><label class="hint" style="display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" id="nxFilmed" style="width:auto"> already filmed</label><button class="btn" id="nxSave">Save</button></div>
+      <p class="hint" style="margin:14px 0 8px">The next premiere. Two days before it, at 11 AM Pacific, members with alerts on get "This Tuesday on The S&eacute;ance" with this name. Nothing goes out unless a premiere is listed here.</p>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><input id="upGuest" maxlength="120" placeholder="Guest premiering" style="flex:1;min-width:180px"><input id="upRole" maxlength="160" placeholder="Who they are, short" style="flex:2;min-width:200px"><input type="datetime-local" id="upAt" style="width:auto"><button class="btn" id="upSave">Add premiere</button></div>
+      <div id="upList" class="hint" style="margin:8px 0 0"></div>
     </div></div>
     <div class="hint" style="margin:10px 0 6px">Questions sent for the guest, newest first. "Asked" puts the Asked at the table mark on it.</div>
     <div id="weekQs"><div class="empty">Loading...</div></div>
@@ -230,21 +233,37 @@ $('bBtn').onclick = async () => {
 /* the Tuesday loop (12/23/26): next guest, questions for them, and the story read on the show */
 async function loadWeek() {
   const [nx, qs, st] = await Promise.all([
-    sb.from('seance_next').select('guest,guest_role,filmed').eq('id', 1).maybeSingle(),
-    sb.from('guest_questions').select('id,body,picked,status,week_of,created_at,profiles(username)').order('created_at', { ascending: false }).limit(60),
+    sb.from('seance_next').select('guest,guest_role,filmed,shoot_at').eq('id', 1).maybeSingle(),
+    sb.from('guest_questions').select('id,body,picked,status,week_of,guest,created_at,profiles(username)').order('created_at', { ascending: false }).limit(60),
     sb.from('sightings').select('id,title,read_on_show_at,created_at,profiles(username)').eq('status', 'approved').order('created_at', { ascending: false }).limit(30),
   ]);
   $('nxGuest').value = nx.data?.guest || '';
   $('nxRole').value = nx.data?.guest_role || '';
   $('nxFilmed').checked = !!nx.data?.filmed;
+  /* datetime-local wants local wall time */
+  const toLocal = (t) => { if (!t) return ''; const d = new Date(t); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+  $('nxShoot').value = toLocal(nx.data?.shoot_at);
+  const paintUp = async () => {
+    const { data: ups } = await sb.from('seance_upcoming').select('id,guest,guest_role,premiere_at,reveal_sent_at').gt('premiere_at', new Date(Date.now() - 86400000).toISOString()).order('premiere_at');
+    $('upList').innerHTML = (ups || []).length ? ups.map((u) => `<div data-up="${u.id}" style="margin:4px 0">${esc(u.guest)} · ${esc(new Date(u.premiere_at).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} · ${u.reveal_sent_at ? 'alert sent' : 'alert not sent yet'} <a href="#" class="up-rm" style="color:#c33;margin-left:8px">remove</a></div>`).join('') : 'No premiere listed.';
+    $('upList').querySelectorAll('.up-rm').forEach((a) => a.onclick = async (e) => { e.preventDefault(); await sb.from('seance_upcoming').delete().eq('id', Number(a.closest('[data-up]').dataset.up)); paintUp(); });
+  };
+  paintUp();
+  $('upSave').onclick = async () => {
+    const guest = $('upGuest').value.trim(), at = $('upAt').value;
+    if (!guest || !at) return toast('Guest name and premiere time, both.');
+    const { error } = await sb.from('seance_upcoming').insert({ guest, guest_role: $('upRole').value.trim() || null, premiere_at: new Date(at).toISOString() });
+    toast(error ? error.message : 'Premiere listed. The alert goes two days before, 11 AM Pacific.');
+    if (!error) { $('upGuest').value = ''; $('upRole').value = ''; $('upAt').value = ''; paintUp(); }
+  };
   $('nxSave').onclick = async () => {
-    const { error } = await sb.from('seance_next').update({ guest: $('nxGuest').value.trim() || null, guest_role: $('nxRole').value.trim() || null, filmed: $('nxFilmed').checked, updated_at: new Date().toISOString() }).eq('id', 1);
+    const { error } = await sb.from('seance_next').update({ guest: $('nxGuest').value.trim() || null, guest_role: $('nxRole').value.trim() || null, filmed: $('nxFilmed').checked, shoot_at: $('nxShoot').value ? new Date($('nxShoot').value).toISOString() : null, updated_at: new Date().toISOString() }).eq('id', 1);
     toast(error ? error.message : 'Saved. The site shows it now.');
   };
   const q = qs.data || [];
   $('weekQs').innerHTML = q.length ? q.map((r) => `
     <div class="card" data-id="${r.id}"><div class="pad" style="padding:10px 14px">
-      <div class="post-head"><span class="u">@${esc(r.profiles?.username || '?')}</span> · week closing ${esc(r.week_of)}${r.status !== 'approved' ? ' · REMOVED' : ''}${r.picked ? ' · ASKED AT THE TABLE' : ''}</div>
+      <div class="post-head"><span class="u">@${esc(r.profiles?.username || '?')}</span> · for ${esc(r.guest || 'the guest')} · week closing ${esc(r.week_of)}${r.status !== 'approved' ? ' · REMOVED' : ''}${r.picked ? ' · ASKED AT THE TABLE' : ''}</div>
       <p class="body-text" style="margin:4px 0 8px">${esc(r.body)}</p>
       <div class="admin-row"><button class="btn good q-pick">${r.picked ? 'Undo asked' : 'Asked'}</button><button class="btn danger q-rm">${r.status === 'approved' ? 'Remove' : 'Put back'}</button></div>
     </div></div>`).join('') : `<div class="empty">No questions yet.</div>`;
