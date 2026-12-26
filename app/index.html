@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Get the Horror Meet app: iPhone and Android</title>
+<meta name="description" content="Get the free Horror Meet app. A map of real horror filming locations and haunted places near you, sightings from other fans, and The Séance. iPhone on the App Store, Android on Google Play.">
+<link rel="canonical" href="https://horrormeet.com/app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HorrorMeet">
+<meta property="og:title" content="Get the Horror Meet app">
+<meta property="og:description" content="Free for iPhone and Android. Real horror filming locations and haunted places near you.">
+<meta property="og:url" content="https://horrormeet.com/app/">
+<meta property="og:image" content="https://horrormeet.com/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="apple-itunes-app" content="app-id=6849767520">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/icon-180.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+  html,body{margin:0;min-height:100%;background:#000;color:#f3ede6;font:16px/1.55 Inter,-apple-system,BlinkMacSystemFont,sans-serif}
+  main{max-width:440px;margin:0 auto;padding:44px 22px 40px;box-sizing:border-box;text-align:center}
+  .icon{width:104px;height:104px;border-radius:23px;display:block;margin:0 auto 18px}
+  h1{font:400 44px/1 Anton,Impact,sans-serif;letter-spacing:.5px;text-transform:uppercase;margin:0 0 10px}
+  h1 b{color:#ff1f2d;font-weight:400}
+  .lede{color:#b9a8a3;margin:0 auto 26px;max-width:32ch}
+  .store{display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid #2a2a2a;padding:18px 16px;text-align:left}
+  .card h2{font:400 22px/1.1 Anton,Impact,sans-serif;letter-spacing:.5px;text-transform:uppercase;margin:0 0 4px}
+  .card p{margin:0 0 12px;color:#b9a8a3;font-size:14.5px}
+  .btn{display:block;background:#ff1f2d;color:#fff;font:700 17px Inter,-apple-system,sans-serif;padding:14px 0;text-align:center;text-decoration:none}
+  .btn.ghost{background:transparent;border:1px solid #f3ede6;color:#f3ede6}
+  ol{margin:0 0 12px;padding-left:20px;color:#f3ede6;font-size:15px}
+  ol li{margin:0 0 6px}
+  ol a{color:#ff1f2d;font-weight:700}
+  .note{color:#b9a8a3;font-size:13.5px;margin:10px 0 0}
+  .go{display:none;color:#f3ede6;font-weight:700;margin:0 0 18px}
+  .web{margin-top:24px;color:#b9a8a3;font-size:14.5px}
+  .web a{color:#f3ede6}
+  .first{order:-1}
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="/icon-192.png" alt="Horror Meet app icon" width="104" height="104">
+  <h1>Horror <b>Meet</b></h1>
+  <p class="lede">The app for horror people. Real filming locations and haunted places near you. Free, no ads.</p>
+  <p class="go" id="go">Opening the App Store…</p>
+
+  <div class="store">
+    <section class="card" id="ios">
+      <h2>iPhone and iPad</h2>
+      <p>Free on the App Store.</p>
+      <a class="btn" id="iosBtn" href="https://apps.apple.com/us/app/horror-meet/id6849767520">Get it on the App Store</a>
+    </section>
+
+    <section class="card" id="android">
+      <h2>Android</h2>
+      <p>On Google Play in early access. Two taps to get in:</p>
+      <ol>
+        <li><a href="https://groups.google.com/g/horrormeet-beta" target="_blank" rel="noopener">Join the Horror Meet Beta group</a> with the Google account on your phone.</li>
+        <li><a href="https://play.google.com/apps/testing/com.horrormeet.app" target="_blank" rel="noopener">Become a tester</a>, then install from Google Play.</li>
+      </ol>
+      <a class="btn ghost" href="https://play.google.com/apps/testing/com.horrormeet.app" target="_blank" rel="noopener">Open Google Play early access</a>
+      <p class="note">Already in the group? Skip to step 2.</p>
+    </section>
+  </div>
+
+  <p class="web">No download needed: <a href="/?ref=app-page">use Horror Meet in your browser</a>.</p>
+</main>
+<script>
+(function () {
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/.test(ua);
+  var STORE = 'https://apps.apple.com/us/app/horror-meet/id6849767520';
+  /* already inside the installed app: nothing to download, go home */
+  var inApp = /source=(ios|twa)/.test(location.search) || window.Capacitor ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (inApp) { location.replace('/'); return; }
+  if (isAndroid) document.getElementById('android').className += ' first';
+  if (isIOS) {
+    document.getElementById('android').style.display = 'none';
+    /* iPhone: go straight to the App Store, once per visit. The page stays behind as the fallback. */
+    var sent = false;
+    try { sent = sessionStorage.getItem('hmAppSent') === '1'; } catch (e) {}
+    if (!sent) {
+      try { sessionStorage.setItem('hmAppSent', '1'); } catch (e) {}
+      document.getElementById('go').style.display = 'block';
+      setTimeout(function () { location.href = STORE; }, 700);
+    }
+  }
+})();
+</script>
+<script type="module" src="/track.js?v=1"></script>
+</body>
+</html>
