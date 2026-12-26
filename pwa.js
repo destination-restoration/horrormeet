@@ -437,5 +437,5 @@
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', pullRefresh); else pullRefresh();
   /* alerts: push.js (12/20/26) */
   w.HMPushLoaded = true;
-  (function () { var sc = d.createElement('script'); sc.src = '/push.js?v=2'; sc.defer = true; (d.head || d.documentElement).appendChild(sc); })();
+  (function () { var sc = d.createElement('script'); sc.src = '/push.js?v=3'; sc.defer = true; (d.head || d.documentElement).appendChild(sc); })();
 })();

@@ -2,7 +2,9 @@
    Thirty nights are loaded ahead so the ritual never misses; after night 30 the list starts over
    and new nights can be added to the end at any time. Calendar nights (Christmas Eve, New Year's
    Eve, Halloween) have their own entry in DATED and win over the rotation.
-   Drop <div data-hm-tonight></div> on any page that loads this file. */
+   Drop <div data-hm-tonight></div> on any page that loads this file.
+   12/25/26: the 7 PM Pacific alert quotes this list from the database. After ANY edit to NIGHTS or
+   DATED, run tools/sync_tonight_alert.mjs and load its SQL, or the alert quotes the old night. */
 import { sb, toast } from './app-core.js';
 import { blockedIds } from './blocks.js?v=1';
 
@@ -105,6 +107,12 @@ if (!document.getElementById('hmTonightCss')) {
   .tn-a b{color:#8a8a8a;font-weight:600;margin-right:6px}
   .tn-a u{text-decoration:none;float:right;color:#555;font-size:12px;cursor:pointer;margin-left:8px}
   .tn-foot{font:500 12.5px var(--ui);color:#8a8a8a;margin:10px 0 0}
+  .tn{scroll-margin-top:150px}
+  .tn-bell{margin:12px 0 0;font:500 13px var(--ui);color:#8a8a8a}
+  .tn-bell:empty{display:none}
+  .tn-bell button{background:#000;border:1px solid var(--red);border-radius:999px;color:#fff;font:700 13.5px var(--ui);padding:10px 16px;cursor:pointer}
+  .tn-bell button:disabled{opacity:.5}
+  .tn-bell u{color:#fff;cursor:pointer;margin-left:6px}
   @media(max-width:560px){.tn h3{font-size:28px}.tn-row em{width:44px}}`;
   document.head.appendChild(st);
 }
@@ -142,6 +150,7 @@ async function paint(box) {
         : `<div class="tn-ask"><input maxlength="400" placeholder="Your answer" aria-label="Your answer to tonight's question" value="${esc(draft)}"><button type="button">Answer</button></div>`}
       ${others.length ? `<div class="tn-as">${others.map((a) => `<div class="tn-a" data-a="${a.id}"><u title="Report this answer">report</u><b>@${esc(a.profiles?.username || 'member')}</b>${esc(a.body)}</div>`).join('')}</div>` : ''}
       <div class="tn-foot">A new film, place and question every night at midnight Pacific. <a href="index.html#feed" style="color:#fff;text-decoration:underline">Everyone\u2019s answers are in the feed</a>.</div>
+      <div class="tn-bell" data-tn-bell></div>
     </div>
   </div>`;
 
@@ -189,6 +198,7 @@ async function paint(box) {
     const { error } = await sb.from('reports').insert({ target_type: 'answer', target_id: Number(x.closest('.tn-a').dataset.a), reporter: me, reason: reason.slice(0, 500) });
     toast(error ? error.message : 'Reported. Thank you for keeping the walls.');
   }));
+  bell(box, me).catch(() => {});
   box.querySelector('.tn-mine u')?.addEventListener('click', async () => {
     if (!mine) return;
     const { error } = await sb.from('tonight_answers').delete().eq('id', mine.id);
@@ -197,8 +207,34 @@ async function paint(box) {
   });
 }
 
+/* the nightly alert switch on the card itself (12/25/26). push.js loads late, so wait for it. */
+async function bell(box, me) {
+  const el = box.querySelector('[data-tn-bell]');
+  if (!el || !me) return;
+  let P = null;
+  for (let i = 0; i < 24 && !(P = window.HMPush && window.HMPush.nightly); i++) await new Promise((r) => setTimeout(r, 250));
+  if (!P) return;
+  const st = await P.state();
+  if (st === 'on') el.innerHTML = 'Tonight comes to this device every evening at 7 Pacific.<u data-off>Turn off</u>';
+  else if (st === 'off') el.innerHTML = '<button type="button" data-on>Send me Tonight every evening</button>';
+  else { el.innerHTML = ''; return; }
+  el.querySelector('[data-on]')?.addEventListener('click', async (e) => {
+    e.currentTarget.disabled = true;
+    try { await P.on(); toast('Done. Tonight comes every evening at 7 Pacific.'); }
+    catch (err) { toast(err && err.message === 'blocked' ? 'Alerts are blocked for Horror Meet in your phone settings.' : err && err.message === 'dismissed' ? 'No problem. Tap again whenever you want it.' : 'Could not turn that on. Try again.'); }
+    bell(box, me).catch(() => {});
+  });
+  el.querySelector('[data-off]')?.addEventListener('click', async () => {
+    try { await P.off(); toast('Nightly alert off.'); } catch (_) { toast('Could not change that. Try again.'); }
+    bell(box, me).catch(() => {});
+  });
+}
+
 function start() {
-  document.querySelectorAll('[data-hm-tonight]').forEach((box) => { paint(box).catch(() => {}); });
+  const fromAlert = /[?&]tonight=1\b/.test(location.search);
+  document.querySelectorAll('[data-hm-tonight]').forEach((box, i) => {
+    paint(box).then(() => { if (fromAlert && i === 0) box.querySelector('.tn')?.scrollIntoView({ block: 'start' }); }).catch(() => {});
+  });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') start(); });

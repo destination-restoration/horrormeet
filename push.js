@@ -122,6 +122,38 @@
   var turnOn = function () { return native ? nativeOn() : webOn(); };
   var turnOff = function () { return native ? nativeOff() : webOff(); };
 
+  /* ---------- the nightly Tonight alert (12/25/26) ----------
+     Its own choice, per device: topic 'tonight' on this device's row. Nobody gets it by default.
+     state: 'on' | 'off' | 'blocked' | 'unsupported' | 'signin' */
+  function restGet(path) {
+    var s = session();
+    if (!s) return Promise.reject(new Error('signin'));
+    return fetch(API + '/rest/v1/' + path, { headers: { apikey: ANON, Authorization: 'Bearer ' + s.access_token } })
+      .then(function (r) { if (!r.ok) throw new Error('rest ' + r.status); return r.json(); });
+  }
+  function nightlyState() {
+    if (!signedIn()) return Promise.resolve('signin');
+    if (!(native || webSupported())) return Promise.resolve('unsupported');
+    return state().then(function (st) {
+      if (st === 'blocked') return 'blocked';
+      var ep = get('hm_push_endpoint');
+      if (st !== 'on' || !ep) return 'off';
+      return restGet('push_subscriptions?select=topics&endpoint=eq.' + encodeURIComponent(ep)).then(function (rows) {
+        return rows && rows[0] && (rows[0].topics || []).indexOf('tonight') >= 0 ? 'on' : 'off';
+      }).catch(function () { return 'off'; });
+    });
+  }
+  function nightlySet(on) {
+    var ep = get('hm_push_endpoint');
+    if (!ep) return Promise.reject(new Error('timeout'));
+    return rpc('push_topic', { p_endpoint: ep, p_topic: 'tonight', p_on: !!on });
+  }
+  function nightlyOn() {
+    return state().then(function (st) { return st === 'on' && get('hm_push_endpoint') ? null : turnOn(); })
+      .then(function () { return nightlySet(true); });
+  }
+  function nightlyOff() { return nightlySet(false); }
+
   /* keep the device's registration fresh (tokens rotate; members switch accounts) */
   function refresh() {
     if (!session() || !get('hm_push_ok')) return;
@@ -163,6 +195,10 @@
       btn.textContent = st === 'on' ? 'Turn off alerts' : 'Turn on alerts';
       btn.className = st === 'on' ? 'btn ghost' : 'btn';
       hint.textContent = st === 'on' ? 'On for this device.' : st === 'blocked' ? WHY.blocked : '';
+      var row = d.getElementById('meNightly'), boxN = d.getElementById('meNightlyBox');
+      if (!row || !boxN) return;
+      row.style.display = st === 'on' ? 'flex' : 'none';
+      if (st === 'on') nightlyState().then(function (n) { boxN.checked = n === 'on'; });
     });
   }
   function wire() {
@@ -178,6 +214,17 @@
         toast(WHY[e && e.message] || 'Could not turn alerts on. Try again.');
       }).then(function () { btn.disabled = false; paint(); });
     };
+    var boxN = d.getElementById('meNightlyBox');
+    if (boxN) boxN.onchange = function () {
+      var want = boxN.checked;
+      boxN.disabled = true;
+      (want ? nightlyOn() : nightlyOff()).then(function () {
+        toast(want ? 'Tonight will come to this device every evening at 7 Pacific.' : 'Nightly alert off.');
+      }).catch(function (e) {
+        boxN.checked = !want;
+        toast(WHY[e && e.message] || 'Could not change that. Try again.');
+      }).then(function () { boxN.disabled = false; });
+    };
   }
 
   /* ---------- the alerts ask ----------
@@ -190,7 +237,7 @@
     post: 'Want to hear when someone replies to you?',
     story: 'Want to hear when your story goes up, and when people answer it?',
     question: 'Want to hear if your question gets asked at the table?',
-    answer: 'Want tomorrow night\u2019s film, place and question sent to you?'
+    answer: 'Want the film, place and question sent to you every evening at 7 Pacific?'
   };
   var nudgeUp = false;
   function nudge(why) {
@@ -213,7 +260,8 @@
       bar.querySelector('[data-x]').onclick = close;
       bar.querySelector('[data-go]').onclick = function () {
         close();
-        turnOn().then(function () { toast('Alerts on.'); paint(); }).catch(function (e) { toast(WHY[e && e.message] || 'Could not turn alerts on.'); });
+        turnOn().then(function () { return why === 'answer' ? nightlySet(true).catch(function () {}) : null; })
+          .then(function () { toast(why === 'answer' ? 'Alerts on. Tonight comes every evening at 7 Pacific.' : 'Alerts on.'); paint(); }).catch(function (e) { toast(WHY[e && e.message] || 'Could not turn alerts on.'); });
       };
     });
   }
@@ -228,5 +276,5 @@
     setInterval(function () { var box = d.getElementById('meAlerts'); if (box && box.classList.contains('hidden') === signedIn()) paint(); }, 3000);
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
-  w.HMPush = { on: turnOn, off: turnOff, state: state };
+  w.HMPush = { on: turnOn, off: turnOff, state: state, nightly: { state: nightlyState, on: nightlyOn, off: nightlyOff } };
 })();

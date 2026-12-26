@@ -172,7 +172,7 @@
 </script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script defer src="/pwa.js?v=6"></script>
+<script defer src="/pwa.js?v=7"></script>
 <!-- arriving from the sign-in blood curtain: the page opens red and the red runs off the bottom -->
 <style>html.hm-blood::before{content:'';position:fixed;inset:0;z-index:2147483600;background:#c1121f;animation:hmBloodOut .75s cubic-bezier(.6,.05,.8,.4) .25s forwards}@keyframes hmBloodOut{to{transform:translateY(102%)}}</style>
 <script>try{if(sessionStorage.getItem('hm_blood')){sessionStorage.removeItem('hm_blood');document.documentElement.classList.add('hm-blood');setTimeout(function(){document.documentElement.classList.remove('hm-blood')},1300)}}catch(e){}</script>
@@ -370,6 +370,7 @@
       <div class="section-note">Alerts</div>
       <p class="hint" style="margin:0 0 8px">A ping when someone comments on your sighting, replies to your thread, writes you a letter, or a new Séance goes up. Letters never show their text in the alert.</p>
       <div class="actions"><button class="btn" id="meAlertsBtn">Turn on alerts</button><span class="hint" id="meAlertsHint"></span></div>
+      <label id="meNightly" style="display:none;gap:10px;align-items:flex-start;margin-top:12px;cursor:pointer"><input type="checkbox" id="meNightlyBox" style="margin-top:3px;accent-color:#b3121c"><span class="hint" style="margin:0">Also send me Tonight every evening at 7 Pacific: one film, one place and one question.</span></label>
     </div>
     <div id="meBlockedWrap" class="hidden" style="margin-top:22px">
       <div class="section-note">Blocked members</div>
@@ -455,6 +456,6 @@
 <script defer src="nav.js?v=15"></script>
 <script type="module" src="live.js?v=10"></script>
 <script type="module" src="week.js?v=3"></script>
-<script type="module" src="tonight.js?v=2"></script>
+<script type="module" src="tonight.js?v=3"></script>
 </body>
 </html>
