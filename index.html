@@ -372,6 +372,12 @@
       <div class="actions"><button class="btn" id="meAlertsBtn">Turn on alerts</button><span class="hint" id="meAlertsHint"></span></div>
       <label id="meNightly" style="display:none;gap:10px;align-items:flex-start;margin-top:12px;cursor:pointer"><input type="checkbox" id="meNightlyBox" style="margin-top:3px;accent-color:#b3121c"><span class="hint" style="margin:0">Also send me Tonight every evening at 7 Pacific: one film, one place and one question.</span></label>
     </div>
+    <div id="meRate" class="hidden" style="margin-top:22px">
+      <div class="section-note">Rate Horror Meet</div>
+      <p class="hint" style="margin:0 0 8px">Stars on the App Store are how a new app gets found. It takes ten seconds, and it helps more than anything else you can do for us.</p>
+      <div class="actions"><a class="btn" href="https://apps.apple.com/us/app/horror-meet/id6849767520?action=write-review" target="_blank" rel="noopener">Rate it on the App Store</a></div>
+    </div>
+    <script>/* 12/25/26: the rating link shows in the iPhone app only */(function(){try{var c=window.Capacitor;if(c&&c.getPlatform&&c.getPlatform()==='ios')document.getElementById('meRate').classList.remove('hidden');}catch(e){}})();</script>
     <div id="meBlockedWrap" class="hidden" style="margin-top:22px">
       <div class="section-note">Blocked members</div>
       <p class="hint" style="margin:0 0 8px">You do not see their posts, comments or chat, and they cannot write to you. They are not told.</p>
