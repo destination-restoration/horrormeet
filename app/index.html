@@ -73,8 +73,8 @@
 <script>
 (function () {
   var ua = navigator.userAgent || '';
-  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isAndroid = /Android/.test(ua);
+  var isIOS = !isAndroid && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
   var STORE = 'https://apps.apple.com/us/app/horror-meet/id6849767520';
   /* already inside the installed app: nothing to download, go home */
   var inApp = /source=(ios|twa)/.test(location.search) || window.Capacitor ||
