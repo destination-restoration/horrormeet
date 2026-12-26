@@ -435,6 +435,39 @@
     w.HMRefresh = go;
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', pullRefresh); else pullRefresh();
+  /* Apple's star rating prompt (iPhone app 1.0.2 and later, 12/26/26). The app says it has the
+     prompt with "HMReview/1" in its user agent. Asked after a good moment (an answer, a saved
+     place, a check-in, a post, a question sent), never on first open: it takes two moments, or one
+     moment on a second day of use. Once asked, not again for 120 days. Apple has the last word on
+     whether the prompt really shows (three times a year at most, never in TestFlight). */
+  (function () {
+    if (!/HMReview\/1/.test(navigator.userAgent)) return;
+    var ls = w.localStorage;
+    function num(k) { try { return Number(ls.getItem(k) || 0); } catch (e) { return 0; } }
+    function put(k, v) { try { ls.setItem(k, String(v)); } catch (e) {} }
+    var day = new Date().toISOString().slice(0, 10);
+    try { if (ls.getItem('hm_rv_day') !== day) { ls.setItem('hm_rv_day', day); put('hm_rv_days', num('hm_rv_days') + 1); } } catch (e) {}
+    function ask(force) {
+      var p = w.Capacitor && w.Capacitor.Plugins && w.Capacitor.Plugins.HMReview;
+      if (!p || !p.request) return;
+      if (!force) {
+        if (Date.now() - num('hm_rv_asked') < 120 * 86400000) return;
+        if (d.getElementById('hmPushAsk') || d.getElementById('hmDoor')) return;
+      }
+      put('hm_rv_asked', Date.now());
+      try { p.request().catch(function () {}); } catch (e) {}
+    }
+    function moment() {
+      var m = num('hm_rv_moments') + 1;
+      put('hm_rv_moments', m);
+      if (m >= 2 || num('hm_rv_days') >= 2) setTimeout(function () { ask(false); }, 4500);
+    }
+    w.addEventListener('hm-moment', moment);
+    w.addEventListener('hm-question-sent', moment);
+    /* for checking a new build in the simulator */
+    if (/[?&]hmreview=test\b/.test(location.search)) setTimeout(function () { ask(true); }, 3000);
+  })();
+
   /* alerts: push.js (12/20/26) */
   w.HMPushLoaded = true;
   (function () { var sc = d.createElement('script'); sc.src = '/push.js?v=3'; sc.defer = true; (d.head || d.documentElement).appendChild(sc); })();
