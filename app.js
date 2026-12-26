@@ -1405,7 +1405,7 @@ loadAlmanac();
   if (!hero) return;
   const pl = (n, w) => `${(n ?? 0).toLocaleString('en-US')} ${w}${(n ?? 0) === 1 ? '' : 's'}`;
   const [sit, films, vault, spots] = await Promise.all([
-    sb.from('seance_sittings').select('id,guest,guest_role,youtube_id,summary,happened_at,premiere_at', { count: 'exact' })
+    sb.from('seance_sittings').select('id,episode,guest,guest_role,youtube_id,summary,happened_at,premiere_at', { count: 'exact' })
       .eq('status', 'published').neq('kind', 'qa').order('happened_at', { ascending: false, nullsFirst: false }).limit(40),
     sb.from('films').select('id,title,poster_url', { count: 'exact' }).eq('status', 'approved')
       .order('featured', { ascending: false }).order('created_at', { ascending: false }).limit(50),
@@ -1419,6 +1419,9 @@ loadAlmanac();
   const at = (r) => new Date(r.premiere_at || r.happened_at).getTime();
   const upcoming = rows.filter((r) => r.premiere_at && at(r) > now - 3 * 3600e3).sort((x, y) => at(x) - at(y))[0];
   const r = upcoming || rows.slice().sort((x, y) => at(y) - at(x))[0];
+  /* 12/26/26: every card carries its episode number (the row's own number, else its place in release order) */
+  const byRelease = rows.slice().sort((x, y) => at(x) - at(y));
+  const epNo = (x) => x.episode || byRelease.indexOf(x) + 1;
   if (r) {
     hero.href = 'seance.html#' + (upcoming ? 'premiere' : 'sit-' + r.id);
     const img = $('hsImg');
@@ -1436,10 +1439,10 @@ loadAlmanac();
       $('hsKick').textContent = at(r) <= now ? 'The Séance \u00b7 premiering now' : `The Séance \u00b7 premieres ${when} PT`;
       $('hsBtn').textContent = at(r) <= now ? '\u25B6 Watch the premiere' : 'See the premiere';
     } else {
-      const n = rows.filter((x) => at(x) <= at(r)).length;
-      $('hsKick').textContent = 'The Séance \u00b7 Sitting ' + n;
+      $('hsKick').textContent = 'The Séance \u00b7 Sitting ' + epNo(r);
       $('hsBtn').textContent = '\u25B6 Watch';
     }
+    if ($('hsNo')) { $('hsNo').textContent = epNo(r); $('hsNo').hidden = false; }
     $('hsTitle').textContent = r.guest;
     if (r.summary) $('hsSum').textContent = r.summary;
   }
@@ -1449,8 +1452,8 @@ loadAlmanac();
   if (sb2 && r) {
     const rest = rows.filter((x) => x !== r && at(x) <= now).sort((x, y) => at(y) - at(x));
     const order = rows.filter((x) => at(x) <= now).sort((x, y) => at(x) - at(y));
-    sb2.innerHTML = rest.map((x) => `<a class="bo-ep" href="seance.html#sit-${x.id}"><div style="background-image:url('https://i.ytimg.com/vi/${encodeURIComponent(x.youtube_id)}/hqdefault.jpg')"></div>`
-      + `<b>${esc(x.guest)}</b><span>Sitting ${order.indexOf(x) + 1}${x.guest_role ? ' \u00b7 ' + esc(x.guest_role) : ''}</span></a>`).join('');
+    sb2.innerHTML = rest.map((x) => `<a class="bo-ep" href="seance.html#sit-${x.id}"><div style="background-image:url('https://i.ytimg.com/vi/${encodeURIComponent(x.youtube_id)}/hqdefault.jpg')"><i class="bo-no" aria-hidden="true">${epNo(x)}</i></div>`
+      + `<b>${esc(x.guest)}</b><span>Sitting ${epNo(x)}${x.guest_role ? ' \u00b7 ' + esc(x.guest_role) : ''}</span></a>`).join('');
     if ($('homeSitsN')) $('homeSitsN').textContent = order.length >= 100 ? order.length + ' so far' : 'a new one every Tuesday';
   }
 

@@ -151,7 +151,7 @@ const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) =>
    than hosted here: a static site has no business serving video, and YouTube is
    where people search for it. phone-shot Q&As are vertical, so they embed tall. */
 const { data, error } = await sb.from('seance_sittings')
-  .select('id,kind,slug,guest,guest_role,film,youtube_id,summary,happened_at,featured,event,venue,panelists,host,vertical,premiere_at,loop_video')
+  .select('id,episode,kind,slug,guest,guest_role,film,youtube_id,summary,happened_at,featured,event,venue,panelists,host,vertical,premiere_at,loop_video')
   .eq('status', 'published')
   .order('featured', { ascending: false })
   .order('happened_at', { ascending: false, nullsFirst: false })
@@ -235,7 +235,7 @@ if (error) {
   const qas = rows.filter((r) => r.kind === 'qa');
   const sits = rows.filter((r) => r.kind !== 'qa');
   sits.slice().sort((a, b) => new Date(a.premiere_at || a.happened_at) - new Date(b.premiere_at || b.happened_at))
-    .forEach((r, i) => caseNo.set(r.id, pad(i + 1)));
+    .forEach((r, i) => caseNo.set(r.id, pad(r.episode || i + 1)));
   qas.slice().sort((a, b) => new Date(a.happened_at) - new Date(b.happened_at))
     .forEach((r, i) => caseNo.set(r.id, 'QA-' + String(i + 1).padStart(2, '0')));
   if (qas.length) {
