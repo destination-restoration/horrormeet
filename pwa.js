@@ -438,7 +438,11 @@
   /* Apple's star rating prompt (iPhone app 1.0.2 and later, 12/26/26). The app says it has the
      prompt with "HMReview/1" in its user agent. Asked after a good moment (an answer, a saved
      place, a check-in, a post, a question sent), never on first open: it takes two moments, or one
-     moment on a second day of use. Once asked, not again for 120 days. Apple has the last word on
+     moment on a second day of use. Since 12/27/26 it also comes without a moment to a member who
+     has come back: on a second day of use, or the third time the app is opened, half a minute in
+     and only while they are not typing or watching (in the first three days on the App Store no
+     member did anything that counted as a moment, so nobody would ever have been asked).
+     Once asked, not again for 120 days. Apple has the last word on
      whether the prompt really shows (three times a year at most, never in TestFlight). */
   (function () {
     if (!/HMReview\/1/.test(navigator.userAgent)) return;
@@ -464,11 +468,32 @@
     }
     w.addEventListener('hm-moment', moment);
     w.addEventListener('hm-question-sent', moment);
+    /* a member who came back */
+    var opens = num('hm_rv_opens');
+    try { var ss2 = w.sessionStorage; if (!ss2.getItem('hm_rv_open')) { ss2.setItem('hm_rv_open', '1'); opens += 1; put('hm_rv_opens', opens); } } catch (e) {}
+    function busy() {
+      var a = d.activeElement;
+      if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return true;
+      if (d.querySelector('.hm-inplay iframe,iframe[src*="youtube"],iframe[src*="vimeo"],iframe[src*="instagram"]')) return true;
+      var v = d.querySelectorAll('video');
+      for (var i = 0; i < v.length; i++) if (!v[i].paused) return true;
+      return d.visibilityState === 'hidden';
+    }
+    function signed() { try { var k = 'sb-lwwtlsxvbzmddwdcbsnj-auth-token'; return !!(w.sessionStorage.getItem(k) || ls.getItem(k)); } catch (e) { return false; } }
+    if (num('hm_rv_days') >= 2 || opens >= 3) {
+      var tries = 0;
+      var back = function () {
+        if (!signed()) return;
+        if (busy() || d.getElementById('hmPushAsk')) { if (++tries < 6) setTimeout(back, 30000); return; }
+        ask(false);
+      };
+      setTimeout(back, 30000);
+    }
     /* for checking a new build in the simulator */
     if (/[?&]hmreview=test\b/.test(location.search)) setTimeout(function () { ask(true); }, 3000);
   })();
 
   /* alerts: push.js (12/20/26) */
   w.HMPushLoaded = true;
-  (function () { var sc = d.createElement('script'); sc.src = '/push.js?v=3'; sc.defer = true; (d.head || d.documentElement).appendChild(sc); })();
+  (function () { var sc = d.createElement('script'); sc.src = '/push.js?v=4'; sc.defer = true; (d.head || d.documentElement).appendChild(sc); })();
 })();

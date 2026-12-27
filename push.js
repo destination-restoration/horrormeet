@@ -237,7 +237,8 @@
     post: 'Want to hear when someone replies to you?',
     story: 'Want to hear when your story goes up, and when people answer it?',
     question: 'Want to hear if your question gets asked at the table?',
-    answer: 'Want the film, place and question sent to you every evening at 7 Pacific?'
+    answer: 'Want the film, place and question sent to you every evening at 7 Pacific?',
+    open: 'Want a ping when a new S\u00e9ance premieres and when the next guest is named?'
   };
   var nudgeUp = false;
   function nudge(why) {
@@ -273,7 +274,17 @@
     /* the profile tab and sign-in happen without a page load: keep the switch in step */
     w.addEventListener('hashchange', paint);
     w.addEventListener('storage', paint);
-    setInterval(function () { var box = d.getElementById('meAlerts'); if (box && box.classList.contains('hidden') === signedIn()) paint(); }, 3000);
+    /* 12/27/26: the ask also comes once on opening the app, a few seconds in, and a few seconds
+       after signing in. Before this it only came after a post, a save or an answer, and in the
+       first three days on the App Store no member did any of those, so nobody was ever asked.
+       Same rules as before: app only, signed in, alerts off, once every 14 days at most. */
+    var wasIn = signedIn();
+    var openAsk = function (ms) { setTimeout(function () { if (d.visibilityState !== 'hidden' && !d.getElementById('hmDoor')) nudge('open'); }, ms); };
+    if (wasIn) openAsk(9000);
+    setInterval(function () {
+      var box = d.getElementById('meAlerts'); if (box && box.classList.contains('hidden') === signedIn()) paint();
+      if (!wasIn && signedIn()) { wasIn = true; openAsk(7000); }
+    }, 3000);
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
   w.HMPush = { on: turnOn, off: turnOff, state: state, nightly: { state: nightlyState, on: nightlyOn, off: nightlyOff } };
