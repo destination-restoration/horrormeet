@@ -113,3 +113,13 @@ yellowjackets 2026-12-30
 the faculty 1998 2026-12-30
 companion 2025 2026-12-30
 opera 1987 2026-12-30
+buffy the vampire slayer 2026-12-31
+dracula 1931 2026-12-31
+the mummy 1932 2026-12-31
+the silence of the lambs 2026-12-31
+the shining 2026-12-31
+rosemary's baby 1968 2026-12-31
+the texas chain saw massacre 1974 2026-12-31
+poltergeist 1982 2026-12-31
+candyman 1992 2026-12-31
+the lost boys 1987 2026-12-31
