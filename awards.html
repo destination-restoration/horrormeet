@@ -121,6 +121,13 @@ async function load() {
   const myVotes = Object.fromEntries((mine.data || []).map((v) => [v.poll_id, v.option_id]));
   const box = $('polls');
   if (!polls?.length) { box.innerHTML = '<div class="empty">No vote is open right now.</div>'; return; }
+  // open votes first (soonest to close on top), then closed ones, newest first
+  const nowMs = Date.now();
+  polls.sort((x, y) => {
+    const cx = new Date(x.closes_at) < nowMs, cy = new Date(y.closes_at) < nowMs;
+    if (cx !== cy) return cx ? 1 : -1;
+    return cx ? new Date(y.closes_at) - new Date(x.closes_at) : new Date(x.closes_at) - new Date(y.closes_at);
+  });
   box.innerHTML = polls.map((p) => {
     const closed = new Date(p.closes_at) < new Date();
     let opts = (tallies || []).filter((t) => t.poll_id === p.id);
