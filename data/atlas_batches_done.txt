@@ -133,3 +133,13 @@ the cabin in the woods 2011 2027-01-01
 hellraiser 1987 2027-01-01
 sinister 2012 2027-01-01
 the conjuring 2 2016 2027-01-01
+the return of the living dead 1985 2027-01-02
+day of the dead 1985 2027-01-02
+session 9 2001 2027-01-02
+get out 2017 2027-01-02
+nope 2022 2027-01-02
+smile 2022 2027-01-02
+barbarian 2022 2027-01-02
+let the right one in 2008 2027-01-02
+the babadook 2014 2027-01-02
+the witch 2015 2027-01-02
